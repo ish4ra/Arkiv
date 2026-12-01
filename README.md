@@ -15,7 +15,7 @@ Browse an archive like a folder, take only what you need, and create, verify and
 [![macOS CI](https://github.com/ish4ra/Arkiv/actions/workflows/macos.yml/badge.svg?branch=main)](https://github.com/ish4ra/Arkiv/actions/workflows/macos.yml?query=branch%3Amain)
 [![Document icon themes](https://github.com/ish4ra/Arkiv/actions/workflows/document-icon-themes.yml/badge.svg?branch=main)](https://github.com/ish4ra/Arkiv/actions/workflows/document-icon-themes.yml?query=branch%3Amain)
 
-<sub>macOS 13 or later &nbsp;·&nbsp; Apple Silicon and Intel &nbsp;·&nbsp; Development builds</sub>
+<sub>macOS 13 or later &nbsp;·&nbsp; Apple Silicon and Intel &nbsp;·&nbsp; Development builds &nbsp;·&nbsp; Free software under <a href="LICENSE">GPL-3.0-or-later</a></sub>
 
 </div>
 
@@ -235,19 +235,22 @@ Arkiv is a Swift package: an AppKit app (`ArkivApp`) on a UI-independent engine 
 | **Formats** | [Format evidence](docs/archive-formats.md) · [Feature matrix](docs/feature-matrix.md) · [Creation](docs/creation.md) · [ZIP edits](docs/zip-edits.md) · [7z](docs/sevenzip.md) · [RAR](docs/rar-compatibility.md) · [Integrity](docs/integrity.md) |
 | **Document icons** | [Document icons](docs/document-icons.md) · [Themes](docs/document-icon-themes.md) · [Theme inventory](docs/document-icon-theme-inventory.md) · [Format icon coverage](docs/format-icon-coverage.md) · [Branding](branding/README.md) |
 | **Safety** | [Security and limits](docs/security.md) · [Extraction compatibility](docs/extraction-compatibility.md) |
-| **Development** | [Architecture](docs/architecture.md) · [Release and builds](docs/release.md) · [Roadmap](docs/roadmap.md) · [Specification](ARKIV_SPEC.md) · [README media](docs/media/README.md) |
+| **Development** | [Architecture](docs/architecture.md) · [Release and builds](docs/release.md) · [Roadmap](docs/roadmap.md) · [Licensing](docs/licensing.md) · [Specification](ARKIV_SPEC.md) · [README media](docs/media/README.md) |
 
 Found a problem? [Open an issue](https://github.com/ish4ra/Arkiv/issues) with your macOS version, Mac model, Arkiv build (Arkiv → About Arkiv) and the steps to reproduce it. Please never attach archives that contain private data or passwords.
 
 ## Licensing
 
-**Arkiv has not selected a project-wide licence yet**, and the repository has no root `LICENSE` file.
+Arkiv is free software, licensed under the **GNU General Public License, version 3 or (at your option) any later version** (`GPL-3.0-or-later`). See [`LICENSE`](LICENSE). Copyright © 2026 Arkiv contributors.
 
-Third-party components keep their own licences:
+Third-party components keep their own licences, all compatible with GPL-3.0-or-later:
 
-- **7-Zip:** Arkiv bundles a library built from a pinned subset of the official 7-Zip 26.04 source, under LGPL-2.1-or-later (some files public domain), with no RAR code. Arkiv's bridge to this library is also LGPL-2.1-or-later. Source and rebuild instructions are in [`Vendor/7zip`](Vendor/7zip/README.md) and the [7z backend](docs/sevenzip.md) notes.
-- **libarchive:** Arkiv uses the macOS system copy. Its BSD-licensed headers are included for building.
-- **Sparkle 2.10.0:** bundled for updates. Its licence file is included in the app.
+- **7-Zip 26.04:** Arkiv bundles `libArkivSeven.dylib`, built from a pinned subset of the official source under LGPL-2.1-or-later (some files public domain), with no RAR code. Arkiv's bridge to it is also LGPL-2.1-or-later, so the library stays separately replaceable. Source and rebuild instructions are in [`Vendor/7zip`](Vendor/7zip/README.md) and the [7z backend](docs/sevenzip.md) notes.
+- **Zstandard 1.5.7:** compiled in, under its BSD-3-Clause option.
+- **libarchive, liblzma (XZ), libbz2 and zlib:** Arkiv uses the copies supplied with macOS. Their BSD, 0BSD and bzip2-licence headers are included for building.
+- **Sparkle 2.10.0** (MIT): bundled for updates.
 - **Inter Display 4.0** (SIL Open Font License 1.1, [`OFL.txt`](design/document-icons/fonts/OFL.txt)) renders document-icon and README-banner lettering at design time; no font is bundled in the app.
 
-See [third-party notices](docs/third-party-licenses.md).
+The packaged app contains `LICENSE.txt`, `THIRD-PARTY-NOTICES.txt` and every third-party licence text in `Arkiv.app/Contents/Resources`. In Arkiv, choose **Arkiv → Licences and Acknowledgements…** to read them; **About Arkiv** shows the licence summary.
+
+See [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md), the [licensing decision](docs/licensing.md) and the [source and test-fixture provenance](docs/third-party-licenses.md). Contributions are accepted under GPL-3.0-or-later.

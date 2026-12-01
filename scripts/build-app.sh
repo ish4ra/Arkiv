@@ -65,8 +65,13 @@ python3 scripts/package-document-icons.py Resources/DocumentIcons "$app/Contents
 (cd Resources/DocumentIconsInApp && shasum -a 256 -c SHA256SUMS > /dev/null)
 ditto Resources/DocumentIconsInApp "$app/Contents/Resources/DocumentIconsInApp"
 rm "$app/Contents/Resources/DocumentIconsInApp/SHA256SUMS" "$app/Contents/Resources/DocumentIconsInApp/PIXELS.sha256"
-cp docs/third-party-licenses.md "$app/Contents/Resources/ThirdPartyNotices.txt"
+stage=licences
+# Arkiv's own licence (GPL-3.0-or-later) and the consolidated third-party notices;
+# Arkiv > Licences and Acknowledgements opens the notices (see LegalNotices.swift).
+cp LICENSE "$app/Contents/Resources/LICENSE.txt"
+cp THIRD-PARTY-NOTICES.md "$app/Contents/Resources/THIRD-PARTY-NOTICES.txt"
 mkdir -p "$app/Contents/Resources/licenses"
+cp design/document-icons/fonts/OFL.txt "$app/Contents/Resources/licenses/Inter-OFL.txt"
 cp Sources/CArkiv/vendor/bzip2-LICENSE "$app/Contents/Resources/licenses/"
 cp Sources/CArkiv/vendor/xz/COPYING.0BSD "$app/Contents/Resources/licenses/xz-0BSD.txt"
 cp licenses/zstd-LICENSE.txt "$app/Contents/Resources/licenses/"

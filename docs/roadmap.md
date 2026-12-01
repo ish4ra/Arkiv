@@ -28,6 +28,14 @@ tests. See "Document icon coverage for every archive format" in
 For example, multipart RAR (milestone 5) must decide how its first and later
 volumes are identified before the preserved RAR-volume artwork is used.
 
+**Permanent licensing rule:** Arkiv is GPL-3.0-or-later
+([licensing](licensing.md)). Every new dependency, vendored source, font or
+fixture must have a GPL-3.0-compatible licence and an entry in
+[`THIRD-PARTY-NOTICES.md`](../THIRD-PARTY-NOTICES.md) (shipped components) or
+[third-party notices](third-party-licenses.md) (test-only material). In
+particular, unRAR source or binaries are never added; RAR work (milestone 5)
+stays on the system libarchive decoder.
+
 Rules for milestones 2–4:
 * The refined **C · Seal Dark** family from build 26501 stays the default and
   the only bundled document-icon family.

@@ -177,7 +177,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func buildMenus() {
         let main = NSMenu()
         let application = NSMenu()
-        application.addItem(withTitle: "About Arkiv", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+        let about = application.addItem(withTitle: "About Arkiv", action: #selector(showAbout(_:)), keyEquivalent: "")
+        about.target = self
+        let legal = application.addItem(withTitle: "Licences and Acknowledgements…", action: #selector(showLegalNotices(_:)), keyEquivalent: "")
+        legal.target = self
         let settingsItem = application.addItem(withTitle: "Settings…", action: #selector(showSettings(_:)), keyEquivalent: ",")
         settingsItem.target = self
         application.addItem(.separator())

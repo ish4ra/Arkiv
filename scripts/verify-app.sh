@@ -11,7 +11,13 @@ source scripts/verification-helpers.sh
 binary="$app/Contents/MacOS/Arkiv"
 [[ -x "$binary" ]] || fail 'App executable is missing or not executable.'
 [[ -s "$app/Contents/Resources/Arkiv.icns" ]] || fail 'Original app icon is missing.'
-[[ -s "$app/Contents/Resources/ThirdPartyNotices.txt" ]] || fail 'Third-party notices are missing.'
+[[ -s "$app/Contents/Resources/LICENSE.txt" ]] || fail 'Arkiv GPL-3.0-or-later licence is missing.'
+cmp -s LICENSE "$app/Contents/Resources/LICENSE.txt" || fail 'Packaged Arkiv licence differs from LICENSE.'
+[[ -s "$app/Contents/Resources/THIRD-PARTY-NOTICES.txt" ]] || fail 'Third-party notices are missing.'
+cmp -s THIRD-PARTY-NOTICES.md "$app/Contents/Resources/THIRD-PARTY-NOTICES.txt" || fail 'Packaged third-party notices differ from THIRD-PARTY-NOTICES.md.'
+for notice in bzip2-LICENSE xz-0BSD.txt Inter-OFL.txt; do
+  [[ -s "$app/Contents/Resources/licenses/$notice" ]] || fail "Third-party licence $notice is missing."
+done
 [[ -s "$app/Contents/Resources/licenses/zstd-LICENSE.txt" ]] || fail 'Zstandard BSD license is missing.'
 [[ -s "$app/Contents/Resources/licenses/libarchive-COPYING.txt" ]] || fail 'Libarchive license is missing.'
 python3 scripts/render-completion-sound.py --verify "$app/Contents/Resources/Arkiv-Extraction-Complete.wav"

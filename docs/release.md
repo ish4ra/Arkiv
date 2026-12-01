@@ -62,7 +62,7 @@ Real-Mac release gates remain: first-launch/Gatekeeper behavior from an actual b
 
 ## Future public distribution
 
-The bundle identifier is `xyz.isharalakshan.arkiv`. Configure legitimate Developer ID signing securely, sign all nested components with Hardened Runtime, submit with `notarytool`, staple and validate the app and distribution image, and test Gatekeeper on a clean Mac. Apple credentials belong in secure CI secrets/Keychain and are not part of this development workflow. App Sandbox/Mac App Store distribution remains a separate decision involving bookmarks, selected-folder access, extensions and codec licensing. Public release is not authorized by this task.
+The bundle identifier is `xyz.isharalakshan.arkiv`. Configure legitimate Developer ID signing securely, sign all nested components with Hardened Runtime, submit with `notarytool`, staple and validate the app and distribution image, and test Gatekeeper on a clean Mac. Apple credentials belong in secure CI secrets/Keychain and are not part of this development workflow. App Sandbox/Mac App Store distribution remains a separate decision involving bookmarks, selected-folder access, extensions and licensing: Arkiv is GPL-3.0-or-later, whose terms conflict with Mac App Store usage rules (see [licensing](licensing.md)). Every build carries `LICENSE.txt`, `THIRD-PARTY-NOTICES.txt` and the third-party licence texts in `Contents/Resources`; `scripts/verify-app.sh` fails if any is missing or differs from the source tree. Public release is not authorized by this task.
 
 ## Finder Services
 

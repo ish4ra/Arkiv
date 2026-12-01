@@ -19,4 +19,4 @@ These restrictions deliberately reject unusually resource-intensive archives. Th
 
 Build with `python3 scripts/build-sevenzip.py --output .build/sevenzip` from the repository root. On macOS, add `--arch arm64` or `--arch x86_64` to produce individual macOS 13+ slices; the app build script combines them. The build uses only checked-in sources, a C/C++ compiler, Python 3 as a development tool, and system libarchive. It does not fetch dependencies or use an installed 7z executable. Fresh objects are compiled each run so header/compiler/architecture changes cannot reuse stale objects.
 
-The Arkiv bridge in `Sources/CArkivSeven` and this source build script are also licensed LGPL-2.1-or-later. This grant is limited to that bridge, script, and vendor changes; it does not choose a license for the rest of Arkiv.
+The Arkiv bridge in `Sources/CArkivSeven` and this source build script are also licensed LGPL-2.1-or-later. This grant covers that bridge, script, and vendor changes. The rest of Arkiv is GPL-3.0-or-later (see the root `LICENSE`); the LGPL-2.1-or-later terms here are compatible with it and keep `libArkivSeven.dylib` separately replaceable.
