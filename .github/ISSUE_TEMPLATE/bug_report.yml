@@ -1,0 +1,91 @@
+name: Bug report
+description: Something in Arkiv does not work as expected.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for testing Arkiv. Please **never attach archives that contain
+        private data, and never include passwords** in this report. A small
+        synthetic sample (or the exact commands that create one) is ideal.
+
+        For a security problem, do not open a public issue; follow
+        [SECURITY.md](https://github.com/ish4ra/Arkiv/blob/main/SECURITY.md).
+        For an archive that Arkiv cannot open but other tools can, the
+        **Archive compatibility** form asks for the details that help most.
+  - type: input
+    id: build
+    attributes:
+      label: Arkiv build
+      description: Arkiv → About Arkiv, or Settings → Updates (for example `0.1.0 (30701)`).
+      placeholder: 0.1.0 (30701)
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version
+      description: Apple menu → About This Mac.
+      placeholder: macOS 15.1
+    validations:
+      required: true
+  - type: dropdown
+    id: mac
+    attributes:
+      label: Mac
+      options:
+        - Apple Silicon (M1, M2, M3, M4 …)
+        - Intel
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How Arkiv was installed
+      options:
+        - Release download (Arkiv-universal.zip)
+        - Development DMG from GitHub Actions
+        - Updated through Arkiv → Check for Updates
+        - Built from source
+    validations:
+      required: true
+  - type: input
+    id: archive
+    attributes:
+      label: Archive format and approximate size (if relevant)
+      placeholder: 7z, AES-256 with encrypted names, split into .7z.001–.7z.004, ~40 MB
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open …
+        2. Choose …
+        3. …
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead
+      description: Include the exact error message if Arkiv showed one.
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots or other details
+      description: Screenshots, a crash report from Console.app, or anything else useful. Check them for personal information first.
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: This report contains no passwords and no private files.
+          required: true
