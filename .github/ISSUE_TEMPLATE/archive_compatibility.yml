@@ -1,0 +1,81 @@
+name: Archive compatibility
+description: An archive that Arkiv refuses, misreads or creates differently from other tools.
+labels: ["compatibility"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Arkiv opens only the variants it has verified, and refuses the rest
+        rather than guessing (see the
+        [feature matrix](https://github.com/ish4ra/Arkiv/blob/main/docs/feature-matrix.md)
+        and [RAR compatibility](https://github.com/ish4ra/Arkiv/blob/main/docs/rar-compatibility.md)).
+        A refusal is therefore not always a bug, but every report helps decide
+        what to support next.
+
+        **Never attach archives with private data or share their passwords.**
+        A public sample, or the commands that create a synthetic one, is best.
+  - type: input
+    id: build
+    attributes:
+      label: Arkiv build
+      description: Arkiv → About Arkiv.
+      placeholder: 0.1.0 (30701)
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version and Mac
+      placeholder: macOS 15.1, Apple Silicon
+    validations:
+      required: true
+  - type: input
+    id: format
+    attributes:
+      label: Format and file name pattern
+      placeholder: RAR5 multipart (name.part1.rar, name.part2.rar …)
+    validations:
+      required: true
+  - type: textarea
+    id: creator
+    attributes:
+      label: Tool and settings that created the archive
+      description: For example WinRAR 7.01 (solid, encrypted names), 7-Zip 24.08 (LZMA2, split 100 MB), macOS Finder Compress, tar -cJf.
+    validations:
+      required: true
+  - type: dropdown
+    id: action
+    attributes:
+      label: What you were doing
+      options:
+        - Opening / browsing
+        - Extracting
+        - Testing integrity
+        - Creating
+        - Adding, renaming or deleting entries
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What Arkiv did
+      description: The exact message, or what was wrong in the result.
+    validations:
+      required: true
+  - type: textarea
+    id: others
+    attributes:
+      label: Do other tools handle it?
+      description: For example `7zz t`, `unar`, `bsdtar -tf`, Archive Utility, Keka, The Unarchiver.
+  - type: textarea
+    id: sample
+    attributes:
+      label: Public or synthetic sample
+      description: A link to a public sample, or commands that create an equivalent archive from throw-away files.
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: I have not attached private files or passwords.
+          required: true
