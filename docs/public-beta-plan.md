@@ -35,24 +35,33 @@ published build 30701).
    What remains is per release: every release must link its exact source
    commit and keep the 7-Zip library replaceable
    ([release obligations](release.md#licence-obligations-for-every-release)).
-4. **Clear first-install instructions on the release page itself**: today the
-   release body is one line. Each beta release needs install, Gatekeeper,
-   verification and known-limitation notes (template below), because many
-   users arrive from a link straight to the release.
-5. **A bug-reporting path that works without guessing**: issue templates
-   (below), and a note that reporting needs a free GitHub account; offer an
-   alternative contact if the maintainer wants reports without one.
-6. **Known limitations stated up front**: ad-hoc signing, no notarization,
-   RAR read-only, editing limited to eligible ZIP/7z, no Finder theme
-   switching, development-quality status.
+4. **Clear first-install instructions on the release page itself: template
+   ready.** Today the release body is one line. Each beta release needs
+   install, Gatekeeper, verification and known-limitation notes, because many
+   users arrive from a link straight to the release. Use the
+   [beta release notes template](release-notes-template.md) when the build is
+   renamed.
+5. **A bug-reporting path that works without guessing: done.** Issue forms
+   (bug report, archive compatibility, feature request) in
+   `.github/ISSUE_TEMPLATE/`, blank issues disabled, and the README notes that
+   reporting needs a free GitHub account. Still open: the maintainer may offer
+   an alternative contact for reports without an account.
+6. **Known limitations stated up front: template ready.** Ad-hoc signing, no
+   notarization, RAR read-only, editing limited to eligible ZIP/7z, no Finder
+   theme switching and development-quality status are a fixed section of the
+   [release notes template](release-notes-template.md).
+7. **Private vulnerability reporting enabled on GitHub** (repository
+   Settings → Code security → Private vulnerability reporting). The new
+   [`SECURITY.md`](../SECURITY.md) and the issue-form security link point to
+   it; until it is enabled that route does not work.
 
 ### Recommended, not mandatory
 
 * RAR multipart reading and split ZIP (milestones 5–6), since they are the
   most likely early requests.
 * A permanent "latest build" URL (proposal in [download links](release.md#download-links)).
-* `SECURITY.md` at the repository root with a private reporting route
-  (GitHub private vulnerability reporting is free).
+* `SECURITY.md` at the repository root with a private reporting route:
+  **done** ([`SECURITY.md`](../SECURITY.md)); depends on must-fix item 7.
 * Real-Mac launch time, memory and idle CPU figures in the README.
 * Developer ID signing and notarization (paid Apple Developer Program): the
   single biggest improvement to first-run trust, but not required for a beta
@@ -96,9 +105,12 @@ Keep **one** update channel and **one** build-number sequence:
 * Do not mark it as GitHub "Latest" while builds are prereleases; the
   application-only search link avoids depending on that.
 
-## Templates to add (recommended)
+## Templates (added)
 
-**Issue templates** (`.github/ISSUE_TEMPLATE/`):
+The specifications below are kept as the record of what each template must
+cover; the files themselves now exist.
+
+**Issue templates** (`.github/ISSUE_TEMPLATE/`, **added** as GitHub issue forms):
 
 1. *Bug report*: Arkiv build (About Arkiv), macOS version, Mac model
    (Apple Silicon/Intel), how installed (release ZIP, DMG, Sparkle update),
@@ -108,9 +120,11 @@ Keep **one** update channel and **one** build-number sequence:
    tools open it, a public or synthetic sample if possible.
 3. *Feature request*: problem first, then proposal.
 4. `config.yml`: link security reports to private reporting, and questions to
-   Discussions if enabled.
+   Discussions if enabled (Discussions are currently off, so install questions
+   link to the README instead).
 
-**Release notes template** (per beta):
+**Release notes template** (per beta; **added** as
+[`release-notes-template.md`](release-notes-template.md)):
 
 * What's new; known limitations; requirements (macOS 13+, Universal).
 * Install: download `Arkiv-universal.zip`, check its SHA-256 (shown on the
@@ -123,22 +137,24 @@ Keep **one** update channel and **one** build-number sequence:
   link to the exact commit and its source archive.
 * How to report problems.
 
-**Tester guide** (`docs/testing-the-beta.md`, to write at beta time): a short
+**Tester guide** ([`docs/testing-the-beta.md`](testing-the-beta.md), **written**; review it against the beta build): a short
 public version of the acceptance checklist using disposable archives.
 
-**Privacy and security documents**: keep [security](security.md) as the
-technical reference; add a root `SECURITY.md` (supported builds, private
+**Privacy and security documents** (**added**: [`SECURITY.md`](../SECURITY.md),
+[`PRIVACY.md`](../PRIVACY.md)): keep [security](security.md) as the
+technical reference; a root `SECURITY.md` (supported builds, private
 reporting route, response expectations) and a short `PRIVACY.md` (exactly
 which network requests happen, when, to which hosts, and that nothing
-personal is sent), linked from the README and release notes.
+personal is sent), both linked from the README and the release notes template.
 
 ## Feature priorities
 
 1. Ledger redesign acceptance and release (pull request #8).
 2. RAR multipart reading (milestone 5).
 3. Split ZIP support (milestone 6).
-4. Public beta hardening: the must-fix items above, templates, privacy and
-   security documents (licence done).
+4. Public beta hardening: the must-fix items above (licence, templates,
+   privacy and security documents done; private vulnerability reporting to
+   enable).
 5. Community launch.
 
 Every new archive format or volume scheme keeps the permanent

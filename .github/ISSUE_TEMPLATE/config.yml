@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability privately
+    url: https://github.com/ish4ra/Arkiv/security/advisories/new
+    about: Please do not report security problems in public issues. See SECURITY.md.
+  - name: Installation and Gatekeeper help
+    url: https://github.com/ish4ra/Arkiv#download-and-install
+    about: Arkiv is ad-hoc signed and not notarized; the README explains the one-time Open Anyway step.

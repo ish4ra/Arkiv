@@ -1,0 +1,27 @@
+name: Feature request
+description: Suggest something Arkiv should do.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please check the [roadmap](https://github.com/ish4ra/Arkiv/blob/main/docs/roadmap.md)
+        first; many requests (RAR multipart, split ZIP, checksums, a
+        command-line companion …) are already planned.
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What are you trying to do, and what gets in the way today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: How you would like Arkiv to handle it.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives or other apps
+      description: Workarounds you use now, or how another tool does it.
