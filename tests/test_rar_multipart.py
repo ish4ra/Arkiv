@@ -241,7 +241,13 @@ class MultipartRARTests(unittest.TestCase):
         self.assertEqual(code, 8)
         self.assertIn('later volumes are present', message)
         (self.root / 'rar4-stored-single.part4.rar').unlink()
-        for alias in ['rar4-stored-single.part01.rar', 'RAR4-stored-single.part2.rar', 'rar4-stored-single.part2.RAR', 'rar4-stored-single.part0.rar']:
+        # Case aliases can only coexist on a case-sensitive filesystem; on
+        # case-insensitive APFS they name the existing volume itself.
+        case_sensitive = not (self.root / 'RAR4-STORED-SINGLE.PART1.RAR').exists()
+        aliases = ['rar4-stored-single.part01.rar', 'rar4-stored-single.part0.rar']
+        if case_sensitive:
+            aliases += ['RAR4-stored-single.part2.rar', 'rar4-stored-single.part2.RAR']
+        for alias in aliases:
             with self.subTest(alias=alias):
                 shutil.copyfile(FIX / part('rar4-stored-single', 2), self.root / alias)
                 self.assertEqual(self.open('rar4-stored-single', 1)[0], 8)
