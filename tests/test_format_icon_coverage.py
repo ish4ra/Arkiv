@@ -67,7 +67,7 @@ class CoverageTests(unittest.TestCase):
         extras = swift_extras()
         build = (ROOT / 'design/document-icon-themes/build.py').read_text()
         verify = (ROOT / 'scripts/verify-document-icons.py').read_text()
-        listed = "['TAR.GZ', 'TAR.BZ2', 'TAR.XZ', 'TAR.ZST', 'TZST', '7z-volume']"
+        listed = "['TAR.GZ', 'TAR.BZ2', 'TAR.XZ', 'TAR.ZST', 'TZST', '7z-volume', 'RAR-volume-future']"
         self.assertEqual(str(extras), listed)
         self.assertIn(f'INAPP_EXTRAS = {listed}', build)
         self.assertIn(f'INAPP_EXTRAS = {listed}', verify)
@@ -75,6 +75,10 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(bundled, sorted(f'Arkiv-{e}' for e in extras), 'Bundled Seal Dark extras')
         themes = json.loads((ROOT / 'design/document-icon-themes/themes.json').read_text())
         self.assertTrue(set(extras) <= set(themes['extras']), 'Every pack format carries the in-app extras')
+        # Published preview packs predate the RAR volume artwork and stay byte-identical.
+        self.assertIn("PREVIEW_EXTRAS = ['TAR.GZ', 'TAR.BZ2', 'TAR.XZ', 'TAR.ZST', 'TZST', '7z-volume']", build)
+        self.assertIn("CONFIG['icons'] + PREVIEW_EXTRAS", build)
+        self.assertIn('public var previewRequired: Bool { self != .rarVolume }', (ROOT / 'Sources/ArkivThemes/ThemeModels.swift').read_text())
 
     def test_every_theme_covers_every_supported_format(self):
         inventory = json.loads((ROOT / 'design/document-icon-themes/inventory.json').read_text())

@@ -1,0 +1,177 @@
+{
+  "rar4-compressed.part0001.rar": {
+    "upstream": "libarchive/test/test_read_format_rar_multivolume.part0001.rar.uu",
+    "tag": "v3.7.4",
+    "sha256": "6c4d7f55cbf0a44aa0cafb283b0fd954ef625c9afc2fbe1cce4f201fc2508c63"
+  },
+  "rar4-compressed.part0002.rar": {
+    "upstream": "libarchive/test/test_read_format_rar_multivolume.part0002.rar.uu",
+    "tag": "v3.7.4",
+    "sha256": "d1c3d9558671095c2876a958201fbcc6f5722f866ef9e2cf87d9913de82b31e1"
+  },
+  "rar4-compressed.part0003.rar": {
+    "upstream": "libarchive/test/test_read_format_rar_multivolume.part0003.rar.uu",
+    "tag": "v3.7.4",
+    "sha256": "98872418a02ad45e09c93b08d8418981fa33c77bdbefcdd1f033de9371c5f96e"
+  },
+  "rar4-compressed.part0004.rar": {
+    "upstream": "libarchive/test/test_read_format_rar_multivolume.part0004.rar.uu",
+    "tag": "v3.7.4",
+    "sha256": "229fb3c528593895f63c220843a0c4d2b88170407adc28f12b988e8f27695801"
+  },
+  "rar4-stored-multiple.part1.rar": {
+    "upstream": "libarchive/test/test_rar_multivolume_multiple_files.part1.rar.uu",
+    "tag": "v3.7.4",
+    "sha256": "ca95fb03d0544f1a9e872feea91cc501c8cf89e7ae7e9edb921fba1046f731a3"
+  },
+  "rar4-stored-multiple.part2.rar": {
+    "upstream": "libarchive/test/test_rar_multivolume_multiple_files.part2.rar.uu",
+    "tag": "v3.7.4",
+    "sha256": "ce877fccfa490bf46fbca288fa6fecba8168181f9d0be64f8df73b1d618b0832"
+  },
+  "rar4-stored-multiple.part3.rar": {
+    "upstream": "libarchive/test/test_rar_multivolume_multiple_files.part3.rar.uu",
+    "tag": "v3.7.4",
+    "sha256": "a054d2d6b598824d1f14f7f0420bf04536f3bb25e948435b736d76c4c5e8d619"
+  },
+  "rar4-stored-multiple.part4.rar": {
+    "upstream": "libarchive/test/test_rar_multivolume_multiple_files.part4.rar.uu",
+    "tag": "v3.7.4",
+    "sha256": "eaa5011902aaa41a496833eb779e754836b243fda5963907734b65bf8288c5c6"
+  },
+  "rar4-stored-multiple.part5.rar": {
+    "upstream": "libarchive/test/test_rar_multivolume_multiple_files.part5.rar.uu",
+    "tag": "v3.7.4",
+    "sha256": "aa1887b9f908c6966d012975d61ab656284317f8d8fe5a0ddf67889d6e37a5e0"
+  },
+  "rar4-stored-multiple.part6.rar": {
+    "upstream": "libarchive/test/test_rar_multivolume_multiple_files.part6.rar.uu",
+    "tag": "v3.7.4",
+    "sha256": "8ce3cfea40664ee2e03f1c6d4341b82e4f82e1b5569bf46761c929a32c612b9f"
+  },
+  "rar4-stored-single.part1.rar": {
+    "upstream": "libarchive/test/test_rar_multivolume_single_file.part1.rar.uu",
+    "tag": "v3.7.4",
+    "sha256": "54769cdaa6aeac494b9ba580804598369ba240f61550620434e08350e4428ec2"
+  },
+  "rar4-stored-single.part2.rar": {
+    "upstream": "libarchive/test/test_rar_multivolume_single_file.part2.rar.uu",
+    "tag": "v3.7.4",
+    "sha256": "9dd6b28d2fdf0d012390259548cc86be9535ee6eb5ec630c99fbb5dc8d037ed1"
+  },
+  "rar4-stored-single.part3.rar": {
+    "upstream": "libarchive/test/test_rar_multivolume_single_file.part3.rar.uu",
+    "tag": "v3.7.4",
+    "sha256": "7d72ef6e876e98e6a317b7e534c0285615a2953543e68135a8a0dcc94b41cf21"
+  },
+  "rar4-stored-tree.part01.rar": {
+    "upstream": "libarchive/test/test_rar_multivolume_uncompressed_files.part01.rar.uu",
+    "tag": "v3.7.4",
+    "sha256": "0bb5ce5b32b9cbadca71d2513e5a0477cd1ec5356eafdbe49990c7c114dfc4bf"
+  },
+  "rar4-stored-tree.part02.rar": {
+    "upstream": "libarchive/test/test_rar_multivolume_uncompressed_files.part02.rar.uu",
+    "tag": "v3.7.4",
+    "sha256": "d4ae265f0bc376b6ea9070aefe78c2619200ec5a5d21560a5b688cac86294c10"
+  },
+  "rar4-stored-tree.part03.rar": {
+    "upstream": "libarchive/test/test_rar_multivolume_uncompressed_files.part03.rar.uu",
+    "tag": "v3.7.4",
+    "sha256": "3835dacdf7afc750be354520e5529ba4658baad367ea1dc8ade7b73c4a651ddb"
+  },
+  "rar4-stored-tree.part04.rar": {
+    "upstream": "libarchive/test/test_rar_multivolume_uncompressed_files.part04.rar.uu",
+    "tag": "v3.7.4",
+    "sha256": "df98882f963ba5359bbbb1387717bb17b00b5931886286bcaf28f8620c32bd8b"
+  },
+  "rar4-stored-tree.part05.rar": {
+    "upstream": "libarchive/test/test_rar_multivolume_uncompressed_files.part05.rar.uu",
+    "tag": "v3.7.4",
+    "sha256": "f0fa670c0b495b278eba2ef87a9de2b8953659d70e7f2a8bf6a13e7b9d402655"
+  },
+  "rar4-stored-tree.part06.rar": {
+    "upstream": "libarchive/test/test_rar_multivolume_uncompressed_files.part06.rar.uu",
+    "tag": "v3.7.4",
+    "sha256": "a65c9cc872b13e8a39619e42bd64891b7e0fd3931ed25564f0a427b8275d3cdb"
+  },
+  "rar4-stored-tree.part07.rar": {
+    "upstream": "libarchive/test/test_rar_multivolume_uncompressed_files.part07.rar.uu",
+    "tag": "v3.7.4",
+    "sha256": "4e4737ec1ef3127ab8bb3a47b9063a00490c3c2ef0646935fa34faf4f7b85c69"
+  },
+  "rar4-stored-tree.part08.rar": {
+    "upstream": "libarchive/test/test_rar_multivolume_uncompressed_files.part08.rar.uu",
+    "tag": "v3.7.4",
+    "sha256": "4acfb07113ccbb9056309757812fd2a7d99104f54df23d331244f5ac8854f4ec"
+  },
+  "rar4-stored-tree.part09.rar": {
+    "upstream": "libarchive/test/test_rar_multivolume_uncompressed_files.part09.rar.uu",
+    "tag": "v3.7.4",
+    "sha256": "0ab237f669644f0270ddd166b16e50f1d7c398dde8f9e696b340fc442610c914"
+  },
+  "rar4-stored-tree.part10.rar": {
+    "upstream": "libarchive/test/test_rar_multivolume_uncompressed_files.part10.rar.uu",
+    "tag": "v3.7.4",
+    "sha256": "ab4088e0848dd4f6427f3100d314748585958c808e362bddc4db62e9e222faf9"
+  },
+  "rar5-compressed.part01.rar": {
+    "upstream": "libarchive/test/test_read_format_rar5_multiarchive.part01.rar.uu",
+    "tag": "v3.7.4",
+    "sha256": "2f3894dc4b8a1bba90830ef1f89f457b0295b6f9030c70febd57283721bc2ce3"
+  },
+  "rar5-compressed.part02.rar": {
+    "upstream": "libarchive/test/test_read_format_rar5_multiarchive.part02.rar.uu",
+    "tag": "v3.7.4",
+    "sha256": "0a5b7a8923beb5747d67f708f17bdc4ebfc8cf2c3010523332e1a1633d7a4c72"
+  },
+  "rar5-compressed.part03.rar": {
+    "upstream": "libarchive/test/test_read_format_rar5_multiarchive.part03.rar.uu",
+    "tag": "v3.7.4",
+    "sha256": "31699cbed68297245347911910743c3cb0c6075d28336a7dd4864d4019b8208a"
+  },
+  "rar5-compressed.part04.rar": {
+    "upstream": "libarchive/test/test_read_format_rar5_multiarchive.part04.rar.uu",
+    "tag": "v3.7.4",
+    "sha256": "c2d0d72b7c4dd229a944986eee95f802e487e4570e41f7ca7e77b9e82ca4119c"
+  },
+  "rar5-compressed.part05.rar": {
+    "upstream": "libarchive/test/test_read_format_rar5_multiarchive.part05.rar.uu",
+    "tag": "v3.7.4",
+    "sha256": "cc69c161ec00e2deeec263fb24f704d1f0d90ccc6b2aeb3baed2539878b5240d"
+  },
+  "rar5-compressed.part06.rar": {
+    "upstream": "libarchive/test/test_read_format_rar5_multiarchive.part06.rar.uu",
+    "tag": "v3.7.4",
+    "sha256": "86b7efeacaf2443564220c683eec0880b999dbfe27ae1bc2645f0fffe4646d8c"
+  },
+  "rar5-compressed.part07.rar": {
+    "upstream": "libarchive/test/test_read_format_rar5_multiarchive.part07.rar.uu",
+    "tag": "v3.7.4",
+    "sha256": "0b2c9bc7b5679069f9cbe68a9e08351868a3309bf24a5534d8207cf14d41b8b7"
+  },
+  "rar5-compressed.part08.rar": {
+    "upstream": "libarchive/test/test_read_format_rar5_multiarchive.part08.rar.uu",
+    "tag": "v3.7.4",
+    "sha256": "b86fa56607d4ee98e0374f84040a0e11ab18bc726a8b772151a1feee9c7045a3"
+  },
+  "rar5-solid.part01.rar": {
+    "upstream": "libarchive/test/test_read_format_rar5_multiarchive_solid.part01.rar.uu",
+    "tag": "v3.7.4",
+    "sha256": "6607f575dad0b28aaeb02298b4c04a0e5a606e77f952127d2d9e346f60616a26"
+  },
+  "rar5-solid.part02.rar": {
+    "upstream": "libarchive/test/test_read_format_rar5_multiarchive_solid.part02.rar.uu",
+    "tag": "v3.7.4",
+    "sha256": "eb119ed53511905ca6f1844c164b6246d8fcdca0d1f38a8e3fb13da9c0932fbd"
+  },
+  "rar5-solid.part03.rar": {
+    "upstream": "libarchive/test/test_read_format_rar5_multiarchive_solid.part03.rar.uu",
+    "tag": "v3.7.4",
+    "sha256": "e814c3dbdaf3f613fd25c840065d25543f31e6b6c95505e7e25f47867a4812bd"
+  },
+  "rar5-solid.part04.rar": {
+    "upstream": "libarchive/test/test_read_format_rar5_multiarchive_solid.part04.rar.uu",
+    "tag": "v3.7.4",
+    "sha256": "9ff5a4e633b0e82a2ce6e022f3d389654dbb77a0906a34f107676d6673989c9f"
+  }
+}

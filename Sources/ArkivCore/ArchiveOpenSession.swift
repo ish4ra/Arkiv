@@ -8,7 +8,7 @@ public struct ArchiveOpenedFile: Sendable {
     fileprivate let relativePath: String
     fileprivate let source: URL
     fileprivate let stamp: SourceStamp
-    fileprivate var volumes: SplitSevenZip? = nil
+    fileprivate var volumes: ArchiveVolumeSet? = nil
 }
 
 /// Owns one extracted source independently of its parent window. Snapshots produced
@@ -104,7 +104,7 @@ public final class ArchiveOpenSession: @unchecked Sendable {
             }
             attempts.insert(attempt)
             return ArchiveOpenedFile(url: root.appendingPathComponent(relative), attempt: attempt,
-                                     relativePath: relative, source: snapshot.url, stamp: snapshot.stamp, volumes:snapshot.splitSeven)
+                                     relativePath: relative, source: snapshot.url, stamp: snapshot.stamp, volumes:snapshot.volumeSet)
         } catch {
             arkiv_open_workspace_discard(workspace, attempt)
             throw error

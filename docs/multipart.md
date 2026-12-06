@@ -77,9 +77,12 @@ logged or saved. See `tests/fixtures/split-sevenzip/provenance.json` for officia
 upstream 7-Zip 26.01 fixture commands and hashes. The fixture producer is test-only;
 users need no installed CLI, Homebrew or subprocess.
 
-RAR multipart, split ZIP, noncanonical numbering, non-7z multipart creation and generic
-split/combine remain unavailable. RAR volumes are structured containers and must
-not be concatenated through this byte-stream reader.
+Split ZIP, noncanonical numbering, non-7z multipart creation and generic
+split/combine remain unavailable. RAR volumes are structured containers and are
+never concatenated through this byte-stream reader. Multipart RAR (`name.partN.rar`)
+is read separately: it reuses the same descriptor-pinned discovery and
+revalidation, but libarchive reads each volume through its own descriptor. See
+[RAR compatibility](rar-compatibility.md#multipart-rar--milestone-5).
 
 ## Real-Mac acceptance
 

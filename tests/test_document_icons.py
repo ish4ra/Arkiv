@@ -26,7 +26,7 @@ PIXELS_26501 = '53e7df26242c7e331dc07cd6b26b1eaa126ebc60c8ef34f8b56fb6ad7cafbf57
 # the refined Seal Dark compound-suffix and split-7z artwork, rendered by the
 # archived 26501 generator (512 px renders byte-identical to the preserved
 # previews). Change only together with an approved artwork change.
-PIXELS_INAPP = '64601047f7204e4911c29c7b5553bd92b1251486bb7cb62f59dc8a056bc451f1'
+PIXELS_INAPP = '65edb7e281ccbcf1d753fc530b048380f780dad7e5057a57be4932185f14cadf'
 
 
 def encode_png(width, height, rgba, level=9, extra=()):
@@ -150,7 +150,7 @@ class DocumentIconTests(unittest.TestCase):
 
     def test_inapp_extras_are_pinned_and_verified(self):
         self.assertEqual(hashlib.sha256((icons.INAPP / 'PIXELS.sha256').read_bytes()).hexdigest(), PIXELS_INAPP)
-        self.assertEqual(icons.verify_inapp(), 24)
+        self.assertEqual(icons.verify_inapp(), 28)
         with tempfile.TemporaryDirectory() as tmp:
             copy = Path(tmp) / 'DocumentIconsInApp'
             shutil.copytree(icons.INAPP, copy)

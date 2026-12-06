@@ -145,7 +145,10 @@ public enum ThemeFixtures {
                 files.append(["path": path, "size": data.count, "sha256": sha256(data), "width": rep.pixels, "height": rep.pixels])
                 stored[key] = path
                 reps[rep.fileName] = path
-                if rep.fileName == "icon_128x128.png" { previews.append((name: "Arkiv-\(name).png", data: data)) }
+                // Like published preview packs: no preview for an extra they never carried.
+                if rep.fileName == "icon_128x128.png", !isExtra || DocumentIconExtra(rawValue: name)?.previewRequired != false {
+                    previews.append((name: "Arkiv-\(name).png", data: data))
+                }
             }
             if isExtra { extraIcons[name] = reps } else { icons[name] = reps }
         }

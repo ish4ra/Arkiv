@@ -13,7 +13,7 @@ feature is finished. Nothing below is in current builds unless the
 | 2 | **Downloadable document icon theme packs** | **Integrated and published.** `d70c14c` (build 30201); production catalogue v1 and all 20 packs published as `document-icon-themes-v1`; build 30701 embeds the production key. Verified by the maintainer on a real Apple Silicon Mac: catalogue loads (20 themes), Folio Dark downloads and applies. Complete real-Mac acceptance (persistence, offline, removal, every in-app consumer) outstanding. Publication now retries delayed draft discovery; [details](document-icon-themes.md), [inventory](document-icon-theme-inventory.md) |
 | 3 | **Native Appearance Settings and UI customization** | **In review** (complete UI redesign): welcome window, archive window, sidebar Settings, theme gallery, accent/density/alternating rows, immediate in-app theme switching; [design](ui-redesign.md), [Settings](settings.md). Real-Mac visual acceptance outstanding |
 | 4 | **Safe Finder and Quick Look customization feasibility** | **Prototype and report in review.** A sandboxed, ad-hoc-signed `QLThumbnailProvider` is built into a copy of the app on CI runners only; nothing ships. Finder icons and Get Info cannot follow a theme through supported mechanisms; thumbnails are the only supported route: the extension builds, signs ad hoc and registers on CI, but drawing and refresh timing need a real Mac; [feasibility report](quicklook-thumbnail-feasibility.md). Real-Mac Finder evaluation is next |
-| 5 | **RAR multipart reading** | Read-only, evidence-gated like RAR Phase 1; [RAR matrix](rar-compatibility.md) |
+| 5 | **RAR multipart reading** | **In review.** Read-only `name.partN.rar` sets from any volume, decoded only by Apple's system libarchive through per-volume descriptors (never concatenated). Verified by native macOS CI (arm64 and Intel) and Linux engine tests on independent libarchive fixtures; not yet verified on a real Mac. Legacy `.r00` naming, solid and encrypted sets are rejected. RAR-volume artwork is used inside Arkiv; Finder keeps the RAR icon. [RAR matrix](rar-compatibility.md#multipart-rar--milestone-5) |
 | 6 | **Split ZIP support** | `.z01`/`.zip.001` sets; [multipart](multipart.md) |
 | 7 | **Public beta hardening** | **Documents and templates added**: project licence (GPL-3.0-or-later), issue forms, [`SECURITY.md`](../SECURITY.md), [`PRIVACY.md`](../PRIVACY.md), [release notes template](release-notes-template.md), [tester guide](testing-the-beta.md). Still open, from the [public beta plan](public-beta-plan.md): real-Mac acceptance and release of the redesign, verified update from 30701, enabling GitHub private vulnerability reporting |
 | 8 | **Community launch** | FMHY, Reddit, Discord, after milestone 7 |
@@ -27,8 +27,9 @@ updated theme and preview packs, and a row in
 [`format-icon-coverage.json`](format-icon-coverage.md) with passing coverage
 tests. See "Document icon coverage for every archive format" in
 [ARKIV_SPEC.md](../ARKIV_SPEC.md).
-For example, multipart RAR (milestone 5) must decide how its first and later
-volumes are identified before the preserved RAR-volume artwork is used.
+For example, multipart RAR (milestone 5) identifies first and later volumes
+alike by `<stem>.part<1–4 digits>.rar`. They stay `com.rarlab.rar-archive` in
+Finder, and the preserved RAR-volume artwork is used inside Arkiv.
 
 Rules for milestones 2–4:
 * The refined **C · Seal Dark** family from build 26501 stays the default and
@@ -48,7 +49,7 @@ Nothing has been removed from the earlier queue. Items keep their existing
 grouping; the near-term milestones above only move ahead of them.
 
 **Formats**
-* RAR multipart reading → milestone 5
+* RAR multipart reading → milestone 5 (in review; legacy `.rar`/`.r00` naming remains unsupported)
 * Split ZIP → milestone 6
 * Additional RAR methods and filters; RAR encryption and solid archives; RAR comments
 * Other multipart formats beyond split 7z (reading and creation)

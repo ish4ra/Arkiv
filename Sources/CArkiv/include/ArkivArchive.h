@@ -22,6 +22,21 @@ int arkiv_volumes_reconstruct(const char *, const char *, uint64_t, arkiv_cancel
 int arkiv_volumes_validate(arkiv_volumes *, arkiv_cancel *, char *, size_t);
 uint64_t arkiv_volumes_size(arkiv_volumes *);
 void arkiv_volumes_free(arkiv_volumes *);
+unsigned arkiv_volumes_count(arkiv_volumes *);
+/* Read-only multipart RAR (.partN.rar, new-style numbering, 1-128 volumes). Every volume is pinned
+   and header-checked; nothing is concatenated. 10 missing volume (exact name), 6 damaged/inconsistent,
+   8 unsupported (encryption, solid, legacy .rar/.r00 numbering, ambiguous names), 2 cancelled. */
+int arkiv_rar_volumes_open(const char *, uint64_t, arkiv_limits, arkiv_cancel *, arkiv_volumes **, char *, size_t);
+/* 1 if the name is <stem>.partN.rar; 1 if the file's RAR main header is (or may be) a volume. */
+int arkiv_rar_volume_name(const char *);
+int arkiv_rar_volume_candidate(const char *);
+/* 4 or 5 for an opened RAR set, else 0. */
+int arkiv_rar_volumes_version(arkiv_volumes *);
+typedef void (*arkiv_metadata_callback)(void *, const char *, int64_t, double, const char *, int, int64_t, int64_t, int64_t);
+/* Decode every entry with the system libarchive RAR reader; verify sizes and CRC32 independently.
+   output NULL streams to a discard sink (Test). Results as arkiv_test, plus 11 when a CRC is absent. */
+int arkiv_rar_volumes_decode(arkiv_volumes *, const char *, arkiv_limits, arkiv_cancel *, arkiv_progress_callback, void *,
+                             arkiv_metadata_callback, void *, char *, size_t);
 
 /* Return 0 success, 1 error, 2 cancellation. Error buffer never contains archive data. */
 int arkiv_list_metadata(const char *, arkiv_limits, arkiv_cancel *, arkiv_entry_callback, void *, char *, size_t, char *, size_t);
@@ -135,7 +150,6 @@ int arkiv_create_archive_split(const char *const *, size_t, const char *, const 
 int arkiv_create_archive_solid(const char *const *, size_t, const char *, const char *, const char *, char *, size_t, int,
  arkiv_limits, arkiv_cancel *, arkiv_progress_callback, void *, char *, size_t, int, const char *, int, int, uint32_t, unsigned, int, uint64_t);
 int arkiv_seven_metadata(int, const char *, uint32_t *, char *, size_t);
-typedef void (*arkiv_metadata_callback)(void *, const char *, int64_t, double, const char *, int, int64_t, int64_t, int64_t);
 int arkiv_zip_encryption(const char *);
 int arkiv_unlock_zip_aes(const char *, const char *, const char *, arkiv_limits, arkiv_cancel *, arkiv_progress_callback, void *);
 int arkiv_zip_aes_entries(const char *, arkiv_metadata_callback, void *);
