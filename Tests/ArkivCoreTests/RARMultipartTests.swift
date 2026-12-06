@@ -89,7 +89,7 @@ final class RARMultipartTests: XCTestCase {
                 XCTAssertEqual(try Data(contentsOf: opened.url), expected)
                 let drag = try ArchiveDragSession(snapshot: current, paths: [file.path])
                 let target = root.appendingPathComponent(UUID().uuidString)
-                try drag.write(item: drag.items[0], to: target)
+                _ = try drag.write(item: drag.items[0], to: target)
                 XCTAssertEqual(try Data(contentsOf: target), expected)
                 session.close()
             }

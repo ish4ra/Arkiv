@@ -121,18 +121,20 @@ SHA-256; notices in `licenses/rar-compatibility-fixtures.txt`).
 
 | Variant | Fixture | Status |
 | --- | --- | --- |
-| RAR4 stored, one file split across 3 volumes | `rar4-stored-single.part1–3` | CI-verified (Linux engine tests; macOS arm64 and Intel native CI) |
+| RAR4 stored, one file split across 3 volumes | `rar4-stored-single.part1–3` | CI-verified (Linux engine tests; macOS 15 arm64 and Intel native CI with system libarchive 3.7.4) |
 | RAR4 stored, several files split across 6 volumes | `rar4-stored-multiple.part1–6` | CI-verified |
 | RAR4 stored tree: hierarchy, empty folders, symlinks, 10 volumes | `rar4-stored-tree.part01–10` | CI-verified |
 | RAR5 compressed (`m5`), one file across 8 volumes | `rar5-compressed.part01–08` | CI-verified |
-| RAR4 compressed (LZSS), 241,647,978-byte payload across 4 volumes | `rar4-compressed.part0001–0004` | **Depends on the system decoder; see the CI result recorded below.** Linux libarchive 3.7.2 reports a CRC mismatch for it; macOS CI decides |
+| RAR4 compressed (LZSS/PPMd), 241,647,978-byte payload plus a tree across 4 volumes | `rar4-compressed.part0001–0004` | CI-verified on macOS only: Apple's system libarchive 3.7.4 decodes it on arm64 and Intel, with all CRCs matching. Linux libarchive 3.7.2 reports a CRC mismatch, so the Linux engine tests accept either outcome there |
 | RAR5 solid | `rar5-solid.part01–04` | Rejected as unsupported before any output |
 | RAR4 or RAR5 encryption, RAR4 solid | header flags | Rejected as unsupported |
 | Legacy `name.rar` + `name.r00`, `.r01`, ... | none | **Unsupported.** There is no independent fixture; RAR4 sets without the new-numbering flag are rejected |
 | SFX volumes, renamed volumes, mixed sets | — | Unsupported or rejected as a different set |
 
-No real-Mac verification has been done for any multipart variant yet; see
-the acceptance steps below.
+"CI-verified" means the engine tests and the Swift tests pass on GitHub's
+macOS 15 arm64 and Intel runners (and, where noted, on Linux). No real-Mac
+verification has been done for any multipart variant yet; see the acceptance
+steps below.
 
 ### Discovery and safety
 
