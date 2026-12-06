@@ -117,8 +117,8 @@ final class DocumentIconThemeEndToEndTests: XCTestCase {
         await manager.refreshCatalogAndWait()
         for theme in catalog.themes {
             let previews = await manager.previews(for: theme.id)
-            XCTAssertEqual(Set(previews.keys), Set(theme.coverage.compactMap(DocumentIconName.init(rawValue:)).map(DocumentIconArtwork.icon) + inAppExtras(theme).filter(\.previewRequired).map(DocumentIconArtwork.extra)), theme.id,
-                           "Published preview packs carry every covered icon and in-app extra except the later RAR volume artwork")
+            XCTAssertEqual(Set(previews.keys), Set(theme.coverage.compactMap(DocumentIconName.init(rawValue:)).map(DocumentIconArtwork.icon) + inAppExtras(theme).filter(\.previewRequired).map(DocumentIconArtwork.extra)),
+                           "\(theme.id): published preview packs carry every covered icon and in-app extra except the later RAR volume artwork")
             XCTAssertTrue(previews.values.allSatisfy { $0.representations.first?.pixelsWide == 128 })
         }
         XCTAssertTrue(sandbox.store.installedThemes().isEmpty, "Previews never install a theme")
