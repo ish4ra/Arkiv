@@ -56,8 +56,14 @@ exports no types and never changes a default application.
   `.001`-style suffixes and never writes icons into user files. The approved
   volume artwork is kept for a dedicated Quick Look thumbnail-extension task,
   which could check the name pattern and 7z signature before drawing.
-* Multipart RAR (`.part1.rar`, `.r00`) and split ZIP (`.z01`, `.zip.001`) volume
-  artwork are **future concepts only**. Those formats are not supported.
+* **Multipart RAR volumes** (`name.part1.rar`, `name.part2.rar`, …) are `.rar`
+  files to Finder, so Finder shows the RAR icon for first and later volumes.
+  No new type is declared. Inside Arkiv, the preserved RAR-volume artwork
+  (`RAR-volume-future`, unchanged name) is used, bundled for Seal Dark in
+  `Resources/DocumentIconsInApp`. Legacy `.r00` volumes are unsupported and
+  get no artwork.
+* Split ZIP (`.z01`, `.zip.001`) volume artwork is a **future concept only**;
+  split ZIP is not supported.
 * LaunchServices re-reads document icons when the updated app is registered.
   Finder may keep showing cached icons for a while; do not reset LaunchServices
   or Finder caches as part of installation.

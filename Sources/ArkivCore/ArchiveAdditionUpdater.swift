@@ -16,6 +16,7 @@ public struct ArchiveAdditionUpdater: Sendable {
     public init() {}
     public func capability(for snapshot: ArchiveSnapshot) -> ArchiveAdditionCapability {
         if snapshot.splitSeven != nil { return .readOnly("Split 7z volumes are read-only.") }
+        if snapshot.multipartRAR != nil { return .readOnly("Multipart RAR volumes are read-only.") }
         if snapshot.standalone != nil { return .readOnly("Standalone compressed files cannot be modified. Create a new compressed file instead.") }
         if ArchiveZIPUpdater().canAdd(to: snapshot) { return .zip }
         guard (try? SourceStamp(snapshot.url)) == snapshot.stamp else {
@@ -39,7 +40,7 @@ public struct ArchiveAdditionUpdater: Sendable {
     }
     /// Non-secret UI hint only. Every Add revalidates the pinned original.
     public func canAddEncrypted(_ snapshot: ArchiveSnapshot) -> Bool {
-        guard snapshot.splitSeven == nil, let policy = snapshot.sevenEncryptionPolicy,
+        guard snapshot.volumeSet == nil, let policy = snapshot.sevenEncryptionPolicy,
               policy.eligibleForFutureEncryptedModification,
               (try? SourceStamp(snapshot.url)) == snapshot.stamp else { return false }
         // Header-only encryption with plain nonempty data cannot be extended

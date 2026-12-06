@@ -20,7 +20,8 @@
 | Arbitrary multi-selection mapping / folder update-by-date | Deferred; no enabled UI claims |
 | 7z Add / Delete / Rename / Replace File | Eligible single-volume, non-solid 7z, plain or encrypted (operation-local password; header-only encryption allows Delete/Rename); unchanged packed streams copied, verified atomic replacement; split, solid and unsupported layouts read-only; [eligibility](sevenzip.md) |
 | Multipart creation | 7z only: verified private splitting, 2–128 parts, 4 GiB packed limit; native creation Advanced controls |
-| RAR multipart / comments | Deferred compatibility work; RAR multipart reading is roadmap milestone 5, split ZIP milestone 6 ([roadmap](roadmap.md)) |
+| RAR multipart | Milestone 5, in review: read-only `name.partN.rar` sets (up to 128 volumes, opened from any volume), fully decoded to a private TAR spool with independent CRC32 checks. CI-verified: RAR4 stored (3/6/10-volume fixtures, tree with links and empty folders) and RAR5 compressed. RAR4 compressed is gated on the system decoder (see the [RAR matrix](rar-compatibility.md#multipart-rar--milestone-5)). Rejected: solid, encrypted, legacy `.rar`/`.r00` naming. Not yet verified on a real Mac |
+| RAR comments / split ZIP | Deferred; split ZIP is milestone 6 ([roadmap](roadmap.md)) |
 | RAR4 / RAR5 Phase 1 | Evidence-gated plain single-volume read/extract/Test/Open/Quick Look/drag; [compatibility](rar-compatibility.md); no creation/editing |
 | Integrity test command | ZIP/7z/RAR full-data/CRC checks; TAR structure/readability with explicit checksum warning; native progress/cancellation/password retry |
 | Checksums / split-combine / benchmark / CLI | Deferred |
@@ -51,4 +52,4 @@ Compressed TAR: read/browse/extract/Test via bounded gzip/bzip2/XZ decoding; sha
 
 ZSTD standalone (`.zst`) and compressed TAR (`.tar.zst`, `.tzst`) support content-based browse, extract, Test, Open File, Quick Look, drag-out and creation through the existing shared workflows. Standalone creation requires one regular file; TAR creation accepts file/folder selections. Checksum-less frames produce an integrity warning. Editing, dictionaries, concatenated/skippable frames and advanced controls are unavailable. See [verified policy and limits](zstandard.md).
 
-Split 7z Phase 1: verified Copy/LZMA2 and AES-256 header on/off reading through bounded private reconstruction; first/later-volume opening and safe sibling discovery. Split 7z creation uses exact verified encoder bytes; multipart editing and RAR multipart remain disabled. [Policy](multipart.md).
+Split 7z Phase 1: verified Copy/LZMA2 and AES-256 header on/off reading through bounded private reconstruction; first/later-volume opening and safe sibling discovery. Split 7z creation uses exact verified encoder bytes; multipart editing remains disabled. Multipart RAR reading is separate and read-only ([RAR matrix](rar-compatibility.md#multipart-rar--milestone-5)). [Policy](multipart.md).

@@ -148,7 +148,7 @@ A format is listed only once automated fixture tests pass. Recognising an extens
 | <img src="docs/media/artwork/seal-dark/TAR-32@2x.png" width="20" alt=""> **TAR**⁵ | Yes | Yes | — | — | Structure⁶ | — |
 | <img src="docs/media/artwork/seal-dark/ZSTD-32@2x.png" width="20" alt=""> **Zstandard**⁵ | One frame | Yes | — | — | Checksum⁷ | — |
 | <img src="docs/media/artwork/seal-dark/GZIP-32@2x.png" width="20" alt=""> **GZIP, BZIP2, XZ** | One file | One file | — | — | Full stream | — |
-| <img src="docs/media/artwork/seal-dark/RAR-32@2x.png" width="20" alt=""> **RAR4, RAR5** | Verified variants⁸ | Never | Never | — | Full CRC | Planned |
+| <img src="docs/media/artwork/seal-dark/RAR-32@2x.png" width="20" alt=""> **RAR4, RAR5** | Verified variants⁸ | Never | Never | — | Full CRC | Read⁹ |
 
 <p><sub>
 ¹ Add, delete, rename, new folder, replace and update files and folders, in ordinary single-disk ZIP32 without encryption; encrypted, ZIP64 and multipart ZIPs are read-only.<br>
@@ -158,10 +158,11 @@ A format is listed only once automated fixture tests pass. Recognising an extens
 ⁵ TAR includes <code>.tar.gz</code>/<code>.tgz</code>, <code>.tar.bz2</code>/<code>.tbz2</code> and <code>.tar.xz</code>/<code>.txz</code>; Zstandard covers <code>.zst</code>, <code>.tar.zst</code> and <code>.tzst</code>. Single compressed stream only.<br>
 ⁶ TAR has no per-entry checksum, so a passing test is reported as a warning; compressed wrappers are checked separately.<br>
 ⁷ A frame without a checksum produces a warning.<br>
-⁸ RAR4 Store/Normal/Best and RAR5 stored/compressed; encrypted, solid and multipart RAR are rejected (<a href="docs/rar-compatibility.md">RAR matrix</a>).
+⁸ RAR4 Store/Normal/Best and RAR5 stored/compressed; encrypted and solid RAR are rejected (<a href="docs/rar-compatibility.md">RAR matrix</a>).<br>
+⁹ In review, not yet in a published build: read-only <code>name.part1.rar</code> sets, opened from any volume. Verified by CI, not yet on a real Mac. Legacy <code>.r00</code> naming is unsupported (<a href="docs/rar-compatibility.md#multipart-rar--milestone-5">multipart RAR</a>).
 </sub></p>
 
-**Not supported:** RAR creation, encrypted ZIP editing, ZIP64 AES, legacy ZipCrypto, split ZIP, Zstandard dictionaries and multi-frame streams, ZIPX and disk images. Details: [format evidence](docs/archive-formats.md) · [ZIP AES](docs/zip-aes.md) · [7z](docs/sevenzip.md) · [split 7z](docs/multipart.md) · [compressed TAR](docs/compressed-tar.md) · [Zstandard](docs/zstandard.md) · [standalone compression](docs/standalone-compression.md).
+**Not supported:** RAR creation, legacy <code>.r00</code> RAR volumes, solid or encrypted RAR, encrypted ZIP editing, ZIP64 AES, legacy ZipCrypto, split ZIP, Zstandard dictionaries and multi-frame streams, ZIPX and disk images. Details: [format evidence](docs/archive-formats.md) · [ZIP AES](docs/zip-aes.md) · [7z](docs/sevenzip.md) · [split 7z](docs/multipart.md) · [compressed TAR](docs/compressed-tar.md) · [Zstandard](docs/zstandard.md) · [standalone compression](docs/standalone-compression.md).
 
 ## Download and install
 
@@ -203,9 +204,9 @@ These protections have known limits. For example, the Finder extension's handoff
 | State | What |
 | --- | --- |
 | **Published** in development build 30701 | Archive browser, search and Quick Look · extraction · ZIP, 7z, TAR and Zstandard creation · ZIP and 7z editing · split 7z · RAR reading · Finder integration · signed Sparkle updates · Settings · document icon themes with the production catalogue (20 themes) |
-| **In review** | Complete UI redesign: welcome window, archive window, sidebar Settings, theme gallery, accent and density customization ([design](docs/ui-redesign.md)) · Quick Look thumbnail prototype and Finder feasibility report |
+| **In review** | RAR multipart reading (milestone 5, CI-verified, real-Mac acceptance outstanding) · Complete UI redesign: welcome window, archive window, sidebar Settings, theme gallery, accent and density customization ([design](docs/ui-redesign.md)) · Quick Look thumbnail prototype and Finder feasibility report |
 | **Awaiting real-Mac validation** | The redesigned interface · complete theme acceptance (persistence, offline, removal, every in-app icon) · broader Finder extension acceptance · Finder rendering of the document icons · app icon at Dock and Finder sizes · ZIP and TAR associations |
-| **Next** | Redesign acceptance and release → 5 · RAR multipart reading → 6 · Split ZIP → 7 · Public beta hardening → 8 · Community launch → remaining archive-engine work ([public beta plan](docs/public-beta-plan.md)) |
+| **Next** | Redesign acceptance and release · real-Mac acceptance of RAR multipart reading (5) · Split ZIP (6) · Public beta hardening (7) · Community launch (8) · remaining archive-engine work ([public beta plan](docs/public-beta-plan.md)) |
 | **Planned** | More RAR methods, encrypted ZIP editing, editing more formats, archive comments · checksums, split/combine, benchmark, command-line companion · a Quick Look extension for archives · Developer ID signing and notarization |
 
 The complete queue is in the [roadmap](docs/roadmap.md), the current state of every feature in the [feature matrix](docs/feature-matrix.md), and the full plan in the [specification](ARKIV_SPEC.md).

@@ -83,8 +83,16 @@ public struct ThemeEntry: Equatable {
         let names = catalog?.extras ?? installed.map { Array($0.manifest.extras.keys) } ?? DocumentIconExtra.allCases.map(\.rawValue)
         return DocumentIconExtra.allCases.filter { names.contains($0.rawValue) }
     }
-    /// Everything the Settings preview shows for this theme.
-    public var previewArtwork: [DocumentIconArtwork] { coverage.map(DocumentIconArtwork.icon) + extrasCoverage.map(DocumentIconArtwork.extra) }
+    /// Everything the Settings preview shows for this theme. A theme known only
+    /// from the catalogue shows what its preview pack carries.
+    public var previewArtwork: [DocumentIconArtwork] {
+        var extras = extrasCoverage
+        if installed == nil, let catalog {
+            let files = Set(catalog.preview.files.map(\.name))
+            extras = extras.filter { $0.previewRequired || files.contains("Arkiv-\($0.rawValue).png") }
+        }
+        return coverage.map(DocumentIconArtwork.icon) + extras.map(DocumentIconArtwork.extra)
+    }
 }
 
 @MainActor

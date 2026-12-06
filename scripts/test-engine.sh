@@ -34,6 +34,7 @@ ARKIV_TEST_LIBRARY="$PWD/$library" ARKIV_SEVEN_LIBRARY="$PWD/.build/sevenzip/$(b
 
 ARKIV_TEST_LIBRARY="$PWD/$library" python3 tests/test_integrity.py -v
 ARKIV_TEST_LIBRARY="$PWD/$library" python3 tests/test_rar.py -v
+ARKIV_TEST_LIBRARY="$PWD/$library" python3 tests/test_rar_multipart.py -v
 ARKIV_TEST_LIBRARY="$PWD/$library" python3 tests/test_zip_aes.py -v
 
 ARKIV_TEST_LIBRARY="$PWD/$library" python3 tests/test_zip_addition.py -v

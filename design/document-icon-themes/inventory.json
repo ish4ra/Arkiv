@@ -12,10 +12,10 @@
   }
  },
  "bundledInAppExtras": {
-  "bytes": 307048,
-  "files": 24,
-  "pixels": "64601047f7204e4911c29c7b5553bd92b1251486bb7cb62f59dc8a056bc451f1",
-  "sha256sums": "8f91d58ba1888077ce8a7c2f934c88c778cab1824348c52ac01c24425b60291e"
+  "bytes": 351627,
+  "files": 28,
+  "pixels": "65edb7e281ccbcf1d753fc530b048380f780dad7e5057a57be4932185f14cadf",
+  "sha256sums": "1f0370158ef76cba0d7f3fefe12c8af00db986a33a10aa61132a89130a1350d3"
  },
  "catalogPayloadSHA256": "2c90309463a08f86c674a942b18f2c6435060f38703ec872367c19f27d0af9d5",
  "catalogVersion": 1,

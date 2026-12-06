@@ -125,9 +125,12 @@ public struct ThemeCatalogVerifier: Sendable {
                 throw reject("theme \(theme.id) has invalid sizes.")
             }
             // Previews: every covered icon, plus the in-app extras the pack carries.
+            // A RAR volume preview is optional: catalogue v1 previews predate it.
             let previewNames = theme.preview.files.map(\.name)
-            let inApp = Set(DocumentIconExtra.allCases.map(\.rawValue))
-            let expected = Set(theme.coverage.map { "Arkiv-\($0).png" }).union(theme.extras.filter(inApp.contains).map { "Arkiv-\($0).png" })
+            let extras = theme.extras.compactMap(DocumentIconExtra.init(rawValue:))
+            let optional = Set(extras.filter { !$0.previewRequired }.map { "Arkiv-\($0.rawValue).png" })
+            let expected = Set(theme.coverage.map { "Arkiv-\($0).png" }).union(extras.filter(\.previewRequired).map { "Arkiv-\($0.rawValue).png" })
+                .union(optional.intersection(previewNames))
             guard Set(previewNames) == expected, previewNames.count == expected.count,
                   theme.preview.files.allSatisfy({ $0.width == 128 && $0.height == 128 && (1...ThemeLimits.fileBytes).contains($0.size) && ThemeText.validHex($0.sha256) }) else {
                 throw reject("theme \(theme.id) has invalid previews.")

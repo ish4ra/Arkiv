@@ -1,3 +1,7 @@
+Notices for the RAR test fixtures in tests/fixtures/rar/ and tests/fixtures/rar-multipart/,
+decoded from the libarchive v3.7.4 test corpus. The multipart volumes belong to the tests in
+test_read_format_rar.c (RAR4 sets) and test_read_format_rar5.c (RAR5 sets), whose notices follow.
+
 test_read_format_rar.c
 /*-
  * Copyright (c) 2003-2007 Tim Kientzle

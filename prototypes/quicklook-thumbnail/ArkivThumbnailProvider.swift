@@ -31,16 +31,22 @@ final class ArkivThumbnailProvider: QLThumbnailProvider {
 }
 
 /// Mirrors DocumentIconArtwork in ArkivThemes: longest suffix first, split 7z
-/// volumes by exactly `.7z.` + digits. Only names macOS routes here (by the
+/// volumes by exactly `.7z.` + digits, multipart RAR volumes by
+/// `.part` + 1–4 digits + `.rar`. Only names macOS routes here (by the
 /// content types in Info.plist) ever arrive, so `.001` is never claimed.
 enum Artwork: Equatable {
     case icon(String)    // ZIP, 7z, TAR, RAR, GZIP, BZIP2, XZ, ZSTD, TGZ, TBZ2, TXZ
-    case extra(String)   // TAR.GZ, TAR.BZ2, TAR.XZ, TAR.ZST, TZST, 7z-volume
+    case extra(String)   // TAR.GZ, TAR.BZ2, TAR.XZ, TAR.ZST, TZST, 7z-volume, RAR-volume-future
 
     init?(fileName: String) {
         let lower = fileName.lowercased()
         if let range = lower.range(of: ".7z.", options: .backwards), !lower[range.upperBound...].isEmpty,
            lower[range.upperBound...].allSatisfy({ $0.isASCII && $0.isNumber }) { self = .extra("7z-volume"); return }
+        if lower.hasSuffix(".rar") {
+            let base = lower.dropLast(4), digits = base.reversed().prefix { $0.isASCII && $0.isNumber }
+            let head = base.dropLast(digits.count)
+            if (1...4).contains(digits.count), head.hasSuffix(".part"), head.count > 5 { self = .extra("RAR-volume-future"); return }
+        }
         for (suffix, name) in [(".tar.gz", "TAR.GZ"), (".tar.bz2", "TAR.BZ2"), (".tar.xz", "TAR.XZ"), (".tar.zst", "TAR.ZST"), (".tzst", "TZST")]
             where lower.hasSuffix(suffix) && lower.count > suffix.count { self = .extra(name); return }
         let map = ["zip": "ZIP", "7z": "7z", "tar": "TAR", "rar": "RAR", "gz": "GZIP", "bz2": "BZIP2", "xz": "XZ",
@@ -51,7 +57,7 @@ enum Artwork: Equatable {
     /// The family icon used when a theme has no dedicated extra.
     var fallback: Artwork? {
         guard case .extra(let name) = self else { return nil }
-        return .icon(["TAR.GZ": "TGZ", "TAR.BZ2": "TBZ2", "TAR.XZ": "TXZ", "TAR.ZST": "ZSTD", "TZST": "ZSTD", "7z-volume": "7z"][name] ?? "ZIP")
+        return .icon(["TAR.GZ": "TGZ", "TAR.BZ2": "TBZ2", "TAR.XZ": "TXZ", "TAR.ZST": "ZSTD", "TZST": "ZSTD", "7z-volume": "7z", "RAR-volume-future": "RAR"][name] ?? "ZIP")
     }
 }
 

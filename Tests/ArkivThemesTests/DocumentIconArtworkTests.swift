@@ -49,6 +49,28 @@ final class DocumentIconArtworkTests: XCTestCase {
         }
     }
 
+    func testMultipartRARVolumes() {
+        for name in ["set.part1.rar", "Set.PART2.RAR", "a.b.part01.rar", "x.part0004.rar", "x.part0128.rar"] {
+            XCTAssertEqual(DocumentIconArtwork.forFileName(name), .extra(.rarVolume), name)
+        }
+        for name in ["a.rar", "a.r00", "a.r01", "a.rar.001", ".part1.rar", "a.part.rar", "a.part12345.rar", "a.part1.rar.txt",
+                     "a.part1a.rar", "a.par1.rar", "a.part1.rev", "a.part٣.rar"] {
+            XCTAssertNotEqual(DocumentIconArtwork.forFileName(name), .extra(.rarVolume), name)
+        }
+        XCTAssertEqual(DocumentIconArtwork.forFileName("a.rar"), .icon(.rar), "Single RARs keep the Finder RAR artwork")
+        XCTAssertEqual(DocumentIconExtra.rarVolume.fallback, .rar)
+        XCTAssertEqual(DocumentIconExtra.rarVolume.label, "RAR VOL")
+        XCTAssertFalse(DocumentIconExtra.rarVolume.previewRequired, "Published preview packs carry no RAR volume preview")
+        XCTAssertTrue(documentIconExtraNames.isSuperset(of: DocumentIconExtra.allCases.map(\.rawValue)))
+    }
+
+    func testRARVolumeRuleIsTheEnginesRule() {
+        for name in ["set.part1.rar", "Set.PART2.RAR", "a.b.part01.rar", "x.part0004.rar", "x.part0.rar", "a.rar", "a.r00", ".part1.rar",
+                     "a.part.rar", "a.part12345.rar", "a.part1.rar.txt", "a.part1a.rar", "a.par1.rar", "a.part٣.rar", "x.part9999.rar"] {
+            XCTAssertEqual(DocumentIconArtwork.isMultipartRARVolume(name), MultipartRAR.matches(URL(fileURLWithPath: "/tmp/" + name)), name)
+        }
+    }
+
     func testVolumeRuleIsTheEnginesRule() {
         for name in ["a.7z.001", "A.7Z.002", "a.001", "a.zip.001", "a.7z.01a", "a.7z.", "x.7z.12.7z.003", "a.7z.٣"] {
             XCTAssertEqual(DocumentIconArtwork.isSplitSevenZipVolume(name), SplitSevenZip.matches(URL(fileURLWithPath: "/tmp/" + name)), name)
@@ -92,6 +114,46 @@ final class DocumentIconArtworkTests: XCTestCase {
         try manager.apply("classic-like")
         XCTAssertNil(provider.icon(forFileName: "a.7z.001"))
         XCTAssertNotNil(provider.icon(forFileName: "ARCHIVE.ZIP"))
+    }
+
+    /// Published catalogue v1 themes list `RAR-volume-future` in their extras and
+    /// packs, but their preview packs carry no RAR volume preview. Those
+    /// catalogues must still verify, the installed artwork must draw RAR
+    /// volumes, and a theme without it must use its RAR family icon.
+    @MainActor func testPublishedRARVolumeExtraWithoutPreview() async throws {
+        let sandbox = ThemeFixtures.Sandbox()
+        FixtureServer.reset()
+        // Fixture colours: red = 40 + 17 * index (+1 at x = 8); RAR is index 0, RAR-volume-future 1.
+        let full = ThemeFixtures.pack(id: "full", coverage: [.rar], extras: [.rarVolume])
+        let partial = ThemeFixtures.pack(id: "partial", coverage: [.rar])
+        XCTAssertFalse(full.previewFiles.contains { $0.name == "Arkiv-RAR-volume-future.png" })
+        // A later catalogue may add the RAR volume preview; that verifies too.
+        var previewed = ThemeFixtures.pack(id: "previewed", coverage: [.rar], extras: [.rarVolume])
+        previewed.previewFiles.append((name: "Arkiv-RAR-volume-future.png", data: ThemeFixtures.png(width: 128, height: 128)))
+        sandbox.serve(catalog: ThemeFixtures.payload(version: 1, themes: [full, partial, previewed].map { ThemeFixtures.catalogTheme($0, tag: sandbox.tag) }),
+                      packs: [(full, nil), (partial, nil), (previewed, nil)])
+        let provider = sandbox.provider()
+        let manager = DocumentIconThemeManager(environment: sandbox.environment(), provider: provider)
+        manager.activate(refresh: false)
+        await manager.refreshCatalogAndWait()
+        XCTAssertNotNil(manager.catalog, "A catalogue whose previews omit the RAR volume verifies")
+        let entry = try XCTUnwrap(manager.entries.first { $0.id == "full" })
+        XCTAssertEqual(entry.extrasCoverage, [.rarVolume])
+        XCTAssertEqual(entry.previewArtwork, [.icon(.rar)], "Catalogue-only previews show what the preview pack carries")
+        let fullPreviews = await manager.previews(for: "full")
+        XCTAssertEqual(Set(fullPreviews.keys), [.icon(.rar)])
+        let later = try XCTUnwrap(manager.entries.first { $0.id == "previewed" })
+        XCTAssertEqual(later.previewArtwork, [.icon(.rar), .extra(.rarVolume)])
+        let laterPreviews = await manager.previews(for: "previewed")
+        XCTAssertEqual(Set(laterPreviews.keys), [.icon(.rar), .extra(.rarVolume)])
+        for id in ["full", "partial"] { await manager.downloadAndWait(id) }
+
+        try manager.apply("full")
+        XCTAssertEqual(pixelRed(provider.icon(forFileName: "Set.part2.rar")), 40 + 17 + 1, "Dedicated RAR volume artwork")
+        XCTAssertEqual(pixelRed(provider.icon(forFileName: "set.PART0001.RAR")), 40 + 17 + 1)
+        XCTAssertEqual(pixelRed(provider.icon(forFileName: "single.rar")), 41, "Single RARs keep the RAR artwork")
+        try manager.apply("partial")
+        XCTAssertEqual(pixelRed(provider.icon(forFileName: "set.part2.rar")), 41, "Without the extra, the RAR family icon is used")
     }
 
     func testBundledExtrasUseTheirTiersAndFallBack() throws {

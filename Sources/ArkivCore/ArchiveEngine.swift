@@ -35,12 +35,16 @@ public struct ArchiveSnapshot: Sendable {
     public internal(set) var metadata: ArchiveMetadata? = nil
     var sourceLease: ArchiveOpenedFileLease? = nil
     var splitSeven: SplitSevenZip? = nil
+    var multipartRAR: MultipartRAR? = nil
     var encryptedZIP: UnlockedArchive? = nil
     var compressedTAR: UnlockedArchive? = nil
     var streamChecksum: Bool? = nil
     var standalone: StandaloneStream? = nil
-    var backingURL: URL { standalone?.spool.url ?? encryptedZIP?.url ?? compressedTAR?.url ?? unlocked?.url ?? url }
-    func validateVolumes(_ cancellation: ArchiveCancellation) throws { try splitSeven?.validate(cancellation) }
+    var backingURL: URL { standalone?.spool.url ?? multipartRAR?.spool.url ?? encryptedZIP?.url ?? compressedTAR?.url ?? unlocked?.url ?? url }
+    var volumeSet: ArchiveVolumeSet? { splitSeven ?? multipartRAR }
+    /// Read-only volume sets: split 7z and multipart RAR.
+    public var isMultipart: Bool { volumeSet != nil }
+    func validateVolumes(_ cancellation: ArchiveCancellation) throws { try volumeSet?.validate(cancellation) }
     public var index: ArchiveIndex { ArchiveIndex(entries: entries) }
 }
 func validateArchivePassword(_ password: String?) throws {
@@ -94,10 +98,10 @@ public protocol ArchiveEngine: Sendable {
 private final class EntryCollector {
     var entries: [ArchiveEntry] = []
 }
-private final class EntryMetadataCollector {
+final class EntryMetadataCollector {
     var values: [String: ArchiveEntryMetadata] = [:]
 }
-private let collectEntryMetadata: arkiv_metadata_callback = { context,path,packed,time,method,encrypted,crc,mode,attrs in
+let collectEntryMetadata: arkiv_metadata_callback = { context,path,packed,time,method,encrypted,crc,mode,attrs in
     guard let context, let path, let name = String(validatingUTF8:path) else { return }
     let collector = Unmanaged<EntryMetadataCollector>.fromOpaque(context).takeUnretainedValue()
     let key = name.trimmingCharacters(in:CharacterSet(charactersIn:"/"))
@@ -141,7 +145,7 @@ public struct LibArchiveEngine: ArchiveEngine {
         let result = arkiv_archive_candidate(url.path)
         if cancellation.isCancelled { throw ArchiveFailure.cancelled }
         guard result >= 0 else { throw ArchiveFailure.message("Cannot read the temporary file.") }
-        return result != 0 || SplitSevenZip.matches(url)
+        return result != 0 || SplitSevenZip.matches(url) || MultipartRAR.isVolume(url)
     }
     public func inspect(_ url: URL, cancellation: ArchiveCancellation) throws -> ArchiveSnapshot {
         try inspect(url, cancellation: cancellation, password: nil)
@@ -149,6 +153,29 @@ public struct LibArchiveEngine: ArchiveEngine {
     public func inspect(_ url: URL, cancellation: ArchiveCancellation, password: String?,
                         progress: @escaping @Sendable (ArchiveProgress) -> Void = { _ in }) throws -> ArchiveSnapshot {
         try validateArchivePassword(password)
+        if MultipartRAR.isVolume(url) {
+            let volumes = try MultipartRAR(url, cancellation: cancellation, progress: progress)
+            let stamp = try SourceStamp(url)
+            let inner = try inspect(volumes.spool.url, cancellation: cancellation, password: nil, progress: progress)
+            try volumes.validate(cancellation)
+            let key = { (path: String) in path.trimmingCharacters(in: CharacterSet(charactersIn: "/")) }
+            let counts = Dictionary(grouping: inner.entries, by: { key($0.path) }).mapValues(\.count)
+            let entries = inner.entries.map { entry -> ArchiveEntry in
+                // Header evidence from the volumes, never the private TAR spool.
+                let raw = counts[key(entry.path)] == 1 ? (volumes.entryMetadata[key(entry.path)] ?? .init()) : .init()
+                let metadata = entry.kind == .file ? raw : ArchiveEntryMetadata(modificationTime: raw.modificationTime, posixMode: raw.posixMode, storedAttributes: raw.storedAttributes)
+                return ArchiveEntry(id: entry.id, path: entry.path, size: entry.size, kind: entry.kind, metadata: metadata)
+            }
+            var snapshot = ArchiveSnapshot(url: url, entries: entries, stamp: stamp, unlocked: nil)
+            snapshot.multipartRAR = volumes
+            let methods = Array(Set(entries.compactMap { $0.metadata.compressionMethod })).sorted().joined(separator: ", ")
+            snapshot.metadata = ArchiveMetadata(url: url, physicalSize: volumes.physicalSize, entries: entries,
+                format: "\(volumes.version == 5 ? "RAR5" : "RAR") (multipart, \(volumes.volumeCount) volumes)",
+                methods: methods.isEmpty ? nil : methods, solid: false, dataEncrypted: false, headersEncrypted: false, multipart: true)
+            if cancellation.isCancelled { throw ArchiveFailure.cancelled }
+            guard try SourceStamp(url) == stamp else { throw ArchiveFailure.message("Archive changed while reading. Reopen it.") }
+            return snapshot
+        }
         if SplitSevenZip.matches(url) {
             let volumes = try SplitSevenZip(url,cancellation:cancellation,progress:progress)
             let stamp = try SourceStamp(url)
@@ -395,6 +422,12 @@ extension LibArchiveEngine {
     public func test(_ url: URL, cancellation: ArchiveCancellation, password: String? = nil,
                      progress: @escaping @Sendable (ArchiveProgress) -> Void = { _ in }) throws -> ArchiveIntegrityResult {
         try validateArchivePassword(password)
+        if MultipartRAR.isVolume(url) {
+            let stamp = try SourceStamp(url)
+            let result = try MultipartRAR.test(url, cancellation: cancellation, progress: progress)
+            guard try SourceStamp(url) == stamp else { throw ArchiveFailure.message("Archive changed during testing.") }
+            return result
+        }
         if SplitSevenZip.matches(url) {
             do {
                 let volumes = try SplitSevenZip(url,cancellation:cancellation,progress:progress)
@@ -442,7 +475,7 @@ extension LibArchiveEngine {
         switch code {
         case 0: state = .ok; detail = "All archive entries were decoded and their available checksums verified."
         case 9: state = .warning; detail = "TAR structure and all payload bytes are readable. TAR has no payload checksum; content integrity cannot be confirmed."
-        case 10: state = .missingVolume; detail = "This RAR requires multiple volumes. Multipart RAR is not supported; no volume discovery was attempted."
+        case 10: state = .missingVolume; detail = "This RAR is one volume of a multipart set. Open a volume named like name.part1.rar with every other volume in the same folder. Legacy .rar/.r00 sets and renamed volumes are unsupported."
         case 11: state = .warning; detail = "All RAR payloads were decoded, but at least one entry has no stored CRC32. Complete content integrity cannot be confirmed."
         case 12: state = .authenticationFailed; detail = "ZIP authentication failed. The password or encrypted data may be damaged. No output was published."
         case 6: state = .corrupt; detail = "Archive structure or data is damaged."

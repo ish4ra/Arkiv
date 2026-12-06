@@ -47,7 +47,12 @@ RELEASE_BASE = 'https://github.com/ish4ra/Arkiv/releases/download/'
 # Artwork Arkiv draws for compound suffixes and split 7z volumes (Finder cannot
 # tell these names apart from their last extension). Must match
 # DocumentIconExtra in Sources/ArkivThemes/ThemeModels.swift.
-INAPP_EXTRAS = ['TAR.GZ', 'TAR.BZ2', 'TAR.XZ', 'TAR.ZST', 'TZST', '7z-volume']
+INAPP_EXTRAS = ['TAR.GZ', 'TAR.BZ2', 'TAR.XZ', 'TAR.ZST', 'TZST', '7z-volume', 'RAR-volume-future']
+# Preview packs (catalogue v1, published) were built before Arkiv drew RAR
+# volumes: they carry no RAR-volume preview, and published bytes never change.
+# The app's verifier requires these and accepts a RAR-volume preview as optional
+# (DocumentIconExtra.previewRequired), so a later approved catalogue may add it.
+PREVIEW_EXTRAS = ['TAR.GZ', 'TAR.BZ2', 'TAR.XZ', 'TAR.ZST', 'TZST', '7z-volume']
 # The representations Arkiv draws them at (16 pt rows and title bar, 64 pt
 # Archive Info and 128 pt previews), bundled for the default Seal Dark only.
 INAPP_REPS = ['icon_16x16.png', 'icon_16x16@2x.png', 'icon_128x128.png', 'icon_128x128@2x.png']
@@ -343,7 +348,7 @@ def main(argv):
         manifest_bytes = (json.dumps(pack_manifest, indent=1, sort_keys=True, ensure_ascii=False) + '\n').encode()
         pack = zip_bytes([('theme.json', manifest_bytes)] + [(f['path'], f['data']) for f in files])
         previews = [(f'Arkiv-{name}.png', theme_sources[(name, 'icon_128x128.png')])
-                    for name in CONFIG['icons'] + INAPP_EXTRAS if name in mapping['icons'] or name in mapping['extras']]
+                    for name in CONFIG['icons'] + PREVIEW_EXTRAS if name in mapping['icons'] or name in mapping['extras']]
         preview_entries = [(n, optimized[sha256(s.path.read_bytes())][0]) for n, s in previews]
         preview = zip_bytes(preview_entries)
         installed = len(manifest_bytes) + sum(f['size'] for f in files)

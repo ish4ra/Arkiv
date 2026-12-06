@@ -195,8 +195,19 @@ timestamps, mode 0444 and a fixed entry order. It contains:
 
 Byte-identical representations (128 pt @2x = 256 pt, 256 pt @2x = 512 pt)
 are stored once. The manifest still lists all ten representations of every
-icon. The preview pack holds each covered icon's 128 px file, byte-identical
-to the one in the pack.
+icon. The preview pack holds the 128 px file of each covered icon and each
+in-app extra, byte-identical to the one in the pack.
+
+The RAR-volume extra is the exception. Catalogue v1 preview packs were built
+before Arkiv used that artwork (multipart RAR, milestone 5), so they carry no
+RAR-volume preview, although every full pack carries the artwork.
+
+* The app accepts a preview pack with or without that preview.
+* Settings shows it only once the theme is installed or a preview pack
+  carries it.
+* `build.py` keeps building preview packs byte-identical to the published ones
+  (`PREVIEW_EXTRAS`). Adding the preview is a later, maintainer-approved
+  catalogue change.
 
 ### Download and installation
 

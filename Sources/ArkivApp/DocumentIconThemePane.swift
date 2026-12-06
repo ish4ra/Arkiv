@@ -545,7 +545,8 @@ final class DocumentIconThemePane: NSView, NSTableViewDataSource, NSTableViewDel
             view.image = nil
             // A theme without the dedicated artwork uses its family icon inside Arkiv.
             extraCaptions[extra]?.stringValue = extra.label
-            extraCaptions[extra]?.toolTip = extras.contains(extra) ? nil : "\(extra.label): not in this theme; the family icon is used"
+            extraCaptions[extra]?.toolTip = !extras.contains(extra) ? "\(extra.label): not in this theme; the family icon is used"
+                : entry.previewArtwork.contains(.extra(extra)) ? nil : "\(extra.label): in this theme's download; its preview pack has no preview"
             view.alphaValue = extras.contains(extra) ? 1 : 0.3
         }
         guard active else { return }

@@ -1561,6 +1561,136 @@ int arkiv_unlock_zip_aes(const char *path,const char *output,const char *passwor
     if(utf8)freelocale(utf8);
     close(in);close(out);if(result)unlink(output);return result;
 }
+/* Multipart RAR: libarchive's own RAR/RAR5 readers see the pinned volumes through
+   one callback dataset per descriptor (as archive_read_open_filenames does), never
+   a concatenated stream and never a path. Every regular payload is CRC-checked
+   here against the merged header evidence; output is a private TAR or nothing. */
+struct rar_part { int fd; int64_t size, position; arkiv_cancel *token; unsigned char *buffer; };
+static la_ssize_t rar_part_read(struct archive *a,void *data,const void **block) {
+    struct rar_part *p=data;*block=p->buffer;
+    if(cancelled(p->token)){archive_set_error(a,ECANCELED,"Cancelled");return ARCHIVE_FATAL;}
+    int64_t left=p->size-p->position;size_t want=left<65536?(size_t)left:65536;
+    if(!want)return 0;
+    ssize_t n=pread(p->fd,p->buffer,want,(off_t)p->position);
+    if(n<=0){archive_set_error(a,EIO,"Volume read failed");return ARCHIVE_FATAL;}
+    p->position+=n;return n;
+}
+static la_int64_t rar_part_skip(struct archive *a,void *data,la_int64_t request) {
+    (void)a;struct rar_part *p=data;if(request<0)return 0;
+    if(request>p->size-p->position)request=p->size-p->position;
+    p->position+=request;return request;
+}
+static la_int64_t rar_part_seek(struct archive *a,void *data,la_int64_t offset,int whence) {
+    (void)a;struct rar_part *p=data;
+    int64_t base=whence==SEEK_SET?0:whence==SEEK_CUR?p->position:whence==SEEK_END?p->size:-1;
+    if(base<0||(offset<0&&-offset>base)||(offset>0&&offset>p->size-base))return ARCHIVE_FATAL;
+    p->position=base+offset;return p->position;
+}
+static int rar_part_open(struct archive *a,void *data){(void)a;if(data)((struct rar_part *)data)->position=0;return ARCHIVE_OK;}
+static int rar_part_switch(struct archive *a,void *old,void *next){(void)a;(void)old;if(next)((struct rar_part *)next)->position=0;return ARCHIVE_OK;}
+static int rar_part_close(struct archive *a,void *data){(void)a;(void)data;return ARCHIVE_OK;}
+unsigned arkiv_volumes_count(arkiv_volumes *);
+int arkiv_rar_volumes_decode(arkiv_volumes *v,const char *output,arkiv_limits limits,arkiv_cancel *token,
+                             arkiv_progress_callback progress,void *context,arkiv_metadata_callback metadata,void *metadata_context,
+                             char *error,size_t capacity) {
+    size_t count=0;int missing=0;const arkiv_rar_item *items=arkiv_volumes_rar_items(v,&count,&missing);
+    unsigned parts=arkiv_volumes_count(v);
+    if(!items||!parts||!count)return fail(error,capacity,"No validated RAR volume set.");
+    if(cancelled(token))return 2;
+    int result=arkiv_volumes_validate(v,token,error,capacity);if(result)return result;
+    int out=-1;
+    if(output){out=open(output,O_WRONLY|O_CREAT|O_EXCL|O_NOFOLLOW|O_CLOEXEC,0600);if(out<0)return fail(error,capacity,"Cannot create private RAR spool.");}
+    struct rar_part *state=calloc(parts,sizeof(*state));struct archive *a=NULL,*writer=NULL;
+    struct tar_output spool={out,0,limits.max_bytes<(20ULL<<30)?limits.max_bytes+(64ULL<<20):(20ULL<<30)+(64ULL<<20),token};
+    locale_t utf8=newlocale(LC_CTYPE_MASK,"en_US.UTF-8",NULL);if(!utf8)utf8=newlocale(LC_CTYPE_MASK,"C.UTF-8",NULL);
+    locale_t previous=utf8?uselocale(utf8):(locale_t)0;
+    result=6;
+    if(!state||!utf8){result=fail(error,capacity,"Cannot allocate the RAR volume reader.");goto done;}
+    a=archive_read_new();if(!a)goto done;
+    archive_read_support_filter_none(a);
+    if(items[0].version==5)archive_read_support_format_rar5(a);else archive_read_support_format_rar(a);
+    if(archive_read_set_open_callback(a,rar_part_open)||archive_read_set_read_callback(a,rar_part_read)||
+       archive_read_set_skip_callback(a,rar_part_skip)||archive_read_set_seek_callback(a,rar_part_seek)||
+       archive_read_set_switch_callback(a,rar_part_switch)||archive_read_set_close_callback(a,rar_part_close))goto done;
+    for(unsigned i=0;i<parts;i++) {
+        state[i]=(struct rar_part){arkiv_volumes_fd(v,i),(int64_t)arkiv_volumes_part_size(v,i),0,token,malloc(65536)};
+        if(!state[i].buffer||archive_read_append_callback_data(a,&state[i])!=ARCHIVE_OK){result=fail(error,capacity,"Cannot allocate the RAR volume reader.");goto done;}
+    }
+    if(archive_read_open1(a)!=ARCHIVE_OK){result=integrity_error(a,error,capacity);goto done;}
+    if(out>=0) {
+        writer=archive_write_new();
+        if(!writer||archive_write_set_format_pax_restricted(writer)!=ARCHIVE_OK||archive_write_set_bytes_per_block(writer,512)!=ARCHIVE_OK||
+           archive_write_open(writer,&spool,NULL,create_tar_write,NULL)!=ARCHIVE_OK){result=fail(error,capacity,"Cannot write the private RAR spool.");goto done;}
+    }
+    struct archive_entry *e;size_t entries=0;uint64_t bytes=0;int status;unsigned char *buffer=malloc(65536);
+    if(!buffer){result=fail(error,capacity,"Cannot allocate the RAR volume reader.");goto done;}
+    result=0;
+    while((status=archive_read_next_header(a,&e))==ARCHIVE_OK) {
+        if(cancelled(token)){result=2;break;}
+        const char *name=archive_entry_pathname_utf8(e);int kind=entry_kind(e);int64_t expected=archive_entry_size(e);
+        if(entries>=count){fail(error,capacity,"RAR volumes contain more entries than their headers declare.");result=6;break;}
+        const arkiv_rar_item *item=&items[entries];
+        if(!safe_path(name)||!kind||archive_entry_is_encrypted(e)>0||expected<0||(uint64_t)expected>limits.max_bytes-bytes||
+           (kind==1&&expected!=item->unpacked)){result=fail(error,capacity,"Archive entry limit or safe path/type policy exceeded.");break;}
+        if(metadata) {
+            double t=archive_entry_mtime_is_set(e)?(double)archive_entry_mtime(e)+(double)archive_entry_mtime_nsec(e)/1e9:__builtin_nan("");
+            char method[24];snprintf(method,sizeof(method),"RAR%u m%u",item->version,item->method);
+            metadata(metadata_context,name,item->directory?-1:item->packed,t,item->directory?NULL:method,0,item->directory?-1:item->crc,item->mode,item->attributes);
+        }
+        if(writer&&archive_write_header(writer,e)!=ARCHIVE_OK){result=fail(error,capacity,"Insufficient space or private RAR spool write failure.");break;}
+        uint32_t crc=0;uint64_t actual=0;
+        for(;;) {
+            if(cancelled(token)){result=2;break;}
+            la_ssize_t n=archive_read_data(a,buffer,65536);
+            if(n<0){result=integrity_error(a,error,capacity);break;}
+            if(!n)break;
+            if((uint64_t)n>limits.max_bytes-bytes||(uint64_t)n>(uint64_t)expected-actual){result=fail(error,capacity,"Expanded size limit exceeded.");break;}
+            crc=(uint32_t)crc32(crc,(const Bytef *)buffer,(uInt)n);actual+=(uint64_t)n;bytes+=(uint64_t)n;
+            if(writer&&archive_write_data(writer,buffer,(size_t)n)!=n){result=fail(error,capacity,"Insufficient space or private RAR spool write failure.");break;}
+            if(progress)progress(context,entries,bytes);
+        }
+        if(result)break;
+        if(actual!=(uint64_t)expected){fail(error,capacity,"RAR payload is truncated.");result=6;break;}
+        if(kind==1&&item->crc>=0&&crc!=(uint32_t)item->crc){fail(error,capacity,"RAR payload CRC does not match.");result=7;break;}
+        if(writer&&archive_write_finish_entry(writer)!=ARCHIVE_OK){result=fail(error,capacity,"Insufficient space or private RAR spool write failure.");break;}
+        entries++;if(progress)progress(context,entries,bytes);
+    }
+    free(buffer);
+    if(!result) {
+        if(status!=ARCHIVE_EOF)result=integrity_error(a,error,capacity);
+        else if(entries!=count){fail(error,capacity,"RAR volumes end before every declared entry was decoded.");result=6;}
+    }
+    if(!result&&writer&&(archive_write_close(writer)!=ARCHIVE_OK||fsync(out)))result=fail(error,capacity,"Insufficient space or private RAR spool write failure.");
+    if(!result)result=arkiv_volumes_validate(v,token,error,capacity);
+    if(!result&&missing)result=11;
+done:
+    if(writer)archive_write_free(writer);
+    if(a)archive_read_free(a);
+    if(state)for(unsigned i=0;i<parts;i++)free(state[i].buffer);
+    free(state);
+    if(utf8){uselocale(previous);freelocale(utf8);}
+    if(cancelled(token))result=2;
+    if(out>=0){close(out);if(result&&result!=11)unlink(output);}
+    return result;
+}
+int arkiv_rar_volume_candidate(const char *path) {
+    int fd=create_open(path);if(fd<0)return -1;
+    unsigned char h[64];ssize_t n=pread(fd,h,sizeof(h),0);close(fd);
+    if(n<7||memcmp(h,"Rar!\x1a\x07",6))return 0;
+    if(h[6]==0)return n<12||h[9]!=0x73||(h[10]&1);
+    if(n<12||h[6]!=1||h[7]!=0)return 0;
+    size_t p=12;uint64_t value[5]={0};
+    for(int field=0;field<5;field++) { // size, type, flags, [extra], [data] then archive flags
+        if(field==3&&!(value[2]&1)){continue;}
+        if(field==4&&!(value[2]&2)){continue;}
+        unsigned shift=0;
+        for(;;){if(p>=(size_t)n||shift>63)return 1;unsigned c=h[p++];value[field]|=(uint64_t)(c&127)<<shift;shift+=7;if(!(c&128))break;}
+    }
+    if(value[1]!=1)return 1;
+    uint64_t flags=0;unsigned shift=0;
+    for(;;){if(p>=(size_t)n||shift>63)return 1;unsigned c=h[p++];flags|=(uint64_t)(c&127)<<shift;shift+=7;if(!(c&128))break;}
+    return (flags&1)!=0;
+}
 int arkiv_zip_aes_entries(const char *path,arkiv_metadata_callback cb,void *ctx) {
     int fd=create_open(path);if(fd<0)return 1;struct zip_envelope z;int result=1;
     if(!zip_envelope_mode(fd,&z,1))goto done;

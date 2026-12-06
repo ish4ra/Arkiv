@@ -268,7 +268,7 @@ def verify_branding():
 
 
 INAPP = Path('Resources/DocumentIconsInApp')
-INAPP_EXTRAS = ['TAR.GZ', 'TAR.BZ2', 'TAR.XZ', 'TAR.ZST', 'TZST', '7z-volume']
+INAPP_EXTRAS = ['TAR.GZ', 'TAR.BZ2', 'TAR.XZ', 'TAR.ZST', 'TZST', '7z-volume', 'RAR-volume-future']
 INAPP_REPS = {'icon_16x16.png': 16, 'icon_16x16@2x.png': 32, 'icon_128x128.png': 128, 'icon_128x128@2x.png': 256}
 
 

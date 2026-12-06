@@ -39,7 +39,7 @@ The prior `rar5-stored.rar` fixture and its license also remain intact.
 | Other ordinary methods `m1`–`m5` | Limited: admitted by header policy, decoder-dependent; not all levels/filter combinations have independent fixture coverage |
 | Solid | Unsupported in this phase, including RAR5 although upstream has solid code; rejected before output |
 | Encrypted data or headers | Unsupported; RAR4 independent encrypted fixtures reject, RAR5 crypt header/extra records reject. No password prompt or wrong-password claim |
-| Multipart / split entries | Unsupported; explicit volume/split indicators yield Missing Volume in Test Archive, with no discovery or guessed filenames |
+| Multipart `name.partN.rar` sets | Milestone 5: read-only, see [Multipart RAR](#multipart-rar--milestone-5) below. A volume opened as a single archive (any other name) still yields Missing Volume, with no discovery |
 | SFX, legacy pre-RAR4, recovery/service/unknown headers, newer RAR5 codec versions | Unsupported by the narrow admission policy |
 
 The corpus covers compressed files up to 20,131,111 bytes, not production-scale
@@ -103,6 +103,141 @@ On Intel and Apple Silicon:
 System decoder updates may change supported methods; expand claims only after
 independent fixtures and both native CI jobs pass.
 
-## Multipart conventions (not enabled)
+## Multipart RAR — milestone 5
 
-Common names include `name.part1.rar`/`part2.rar` and legacy `name.rar`/`name.r00`/`name.r01`. Names alone are not volume evidence. Existing RAR4/RAR5 envelope volume/split flags continue to produce Missing Volume/unsupported admission before decoder registration. Individual RAR volumes contain structured headers and split-file state; they cannot use split-7z byte concatenation. The new descriptor validation/discovery concepts may be reused later, but no RAR sibling discovery, encryption, solid or multipart extraction is enabled here. See [multipart policy](multipart.md).
+Arkiv reads multipart RAR sets named `name.part1.rar`, `name.part2.rar`, ...
+(also `part01`, `part001`, `part0001`, any letter case) read-only. Open the
+first or **any later volume** with File → Open Archive, Open Recent or Finder →
+Open With → Arkiv; every volume must be in the same accessible folder. Only
+Apple's in-process system libarchive RAR/RAR5 readers decode the data. There
+is no UnRAR, 7-Zip RAR code, external tool, Homebrew or subprocess.
+
+### Evidence
+
+Fixtures are unmodified volumes from the independent libarchive v3.7.4 test
+corpus, renamed only to the `.partN.rar` scheme
+(`tests/fixtures/rar-multipart/provenance.json` records each upstream path and
+SHA-256; notices in `licenses/rar-compatibility-fixtures.txt`).
+
+| Variant | Fixture | Status |
+| --- | --- | --- |
+| RAR4 stored, one file split across 3 volumes | `rar4-stored-single.part1–3` | CI-verified (Linux engine tests; macOS arm64 and Intel native CI) |
+| RAR4 stored, several files split across 6 volumes | `rar4-stored-multiple.part1–6` | CI-verified |
+| RAR4 stored tree: hierarchy, empty folders, symlinks, 10 volumes | `rar4-stored-tree.part01–10` | CI-verified |
+| RAR5 compressed (`m5`), one file across 8 volumes | `rar5-compressed.part01–08` | CI-verified |
+| RAR4 compressed (LZSS), 241,647,978-byte payload across 4 volumes | `rar4-compressed.part0001–0004` | **Depends on the system decoder; see the CI result recorded below.** Linux libarchive 3.7.2 reports a CRC mismatch for it; macOS CI decides |
+| RAR5 solid | `rar5-solid.part01–04` | Rejected as unsupported before any output |
+| RAR4 or RAR5 encryption, RAR4 solid | header flags | Rejected as unsupported |
+| Legacy `name.rar` + `name.r00`, `.r01`, ... | none | **Unsupported.** There is no independent fixture; RAR4 sets without the new-numbering flag are rejected |
+| SFX volumes, renamed volumes, mixed sets | — | Unsupported or rejected as a different set |
+
+No real-Mac verification has been done for any multipart variant yet; see
+the acceptance steps below.
+
+### Discovery and safety
+
+* The name rule is `<stem>.part<1–4 digits>.rar`. Every volume of a set must
+  use the same digit width and letter case, and the set has at most
+  **128 volumes**. A folder holding the same stem in two widths is ambiguous
+  and is rejected.
+* Names are not evidence. Every volume's RAR main header must mark it as a
+  volume, and the first volume must carry the first-volume flag. RAR4 needs
+  the new-numbering flag. Volume numbers recorded in the headers must match
+  the names, and every RAR version in the set must agree.
+* An ordinary single RAR that happens to be named `x.part1.rar` keeps the
+  single-archive path.
+* Discovery and pinning reuse split 7z's rules: the containing folder is
+  opened component by component with `O_NOFOLLOW` and pinned, and siblings
+  are opened relative to that descriptor. The folder scan is bounded at
+  100,000 names. Volumes must be regular, readable files with a link count of
+  one. Symlinks, hardlinks, duplicate identities and empty volumes are
+  rejected. Device, inode, size, mode, link count and times are stamped and
+  rechecked around decoding, extraction, Open, Quick Look and drag-out.
+* Physical input is limited to **20 GiB**. The existing 20 GiB decoded-data
+  and 100,000-entry limits also apply.
+* RAR volumes are structured containers. They are **never concatenated**:
+  libarchive reads them through per-volume descriptor callbacks (`pread` on
+  each pinned descriptor) and switches at volume boundaries.
+* Before decoding, a bounded header-only scan of every volume does this:
+  * validates header CRCs, data bounds and each volume's end marker;
+  * checks that every split file continues in the next volume, with the same
+    name, size, method and version;
+  * requires the end marker's next-volume flag to match the presence of the
+    next volume.
+
+### Diagnostics
+
+| Condition | Result |
+| --- | --- |
+| First volume absent (a later one opened) | Missing Volume: "Missing first volume: name.part1.rar" |
+| Interior gap | Missing Volume naming the exact expected file |
+| Final volume absent (the last present one says the set continues) | Missing Volume: "Missing volume: name.part4.rar (the set continues after name.part3.rar)" |
+| Volumes present after the final volume | Unsupported (rejected) |
+| Truncated or corrupt header, damaged payload | Corrupt or CRC Error; nothing is published |
+| A volume replaced, resized or retimed while open | The operation fails safely: "changed while open" |
+| Cancellation | Cooperative between headers and in every volume read; private output removed |
+
+Test Archive reports **OK** only when every volume was read, every entry was
+decoded, and every regular file's CRC32 was compared independently. The
+reference is the CRC recorded in the file's final part. An entry without a
+stored CRC gives a **Warning**.
+
+### How it works
+
+Opening decodes the whole set once into a private TAR spool. The spool is
+created exclusively (`O_EXCL`, no symlink following, mode 0600) in a new
+mode-0700 temporary directory. Each file's CRC32
+is checked as it streams, and a mismatch removes the spool. Browse, search,
+Archive Info, Test, extraction, Open File, Quick Look and drag-out then use the
+existing TAR paths. Before every one of those operations the pinned volume set
+is revalidated.
+
+Temporary space is up to the decoded size (at most 20 GiB) plus TAR overhead.
+The spool lives as long as the archive window or a retained copy needs it, and
+cleanup matches the 7z unlock spools. Archive Info shows:
+
+* the format as "RAR (multipart, N volumes)" or "RAR5 (multipart, N volumes)";
+* the total physical size of all volumes;
+* multipart = yes;
+* method, CRC and attributes per entry from the validated headers.
+
+Editing is always disabled: "Multipart RAR volumes are read-only."
+
+### Document icons
+
+Finder types a file by its last extension, so every `name.partN.rar` stays
+`com.rarlab.rar-archive` and Finder shows the RAR icon. Arkiv declares no new
+type. Inside Arkiv the preserved, unredrawn **RAR-volume** artwork
+(`RAR-volume-future`) is used for first and later volumes alike. The same rule
+is shared by the engine and `DocumentIconArtwork.isMultipartRARVolume`, and
+tests check that the two agree.
+
+* **Seal Dark** bundles the artwork in `Resources/DocumentIconsInApp`.
+* **Every downloadable theme** except the partial Classic reproduction already
+  carries it in its published pack. Classic falls back to its RAR icon.
+* **Preview packs** (catalogue v1) predate this artwork. The app accepts
+  preview packs with or without a RAR-volume preview, so no live republication
+  is needed.
+
+Details are in [format and icon coverage](format-icon-coverage.md).
+
+### Real-Mac acceptance (outstanding)
+
+On Apple Silicon and Intel, copy each set from `tests/fixtures/rar-multipart`
+into a folder in Downloads, then:
+
+1. Open `part1`, then a later volume. Check the file names, the RAR-volume
+   icon in the title bar and Archive Info, the total size, multipart = yes, and
+   that editing is disabled.
+2. Test each set. Extract everything and a selection, and compare the bytes and
+   CRCs with `provenance.json` and `tests/test_rar_multipart.py`. Open or
+   Quick Look a file, and drag a file and a folder to Finder.
+3. Remove the first, a middle and the final volume in turn, and confirm the
+   exact Missing Volume wording. Truncate a volume and corrupt a byte. Replace
+   a volume while the set is open: extract, Open and drag must fail safely.
+   Cancel a large decode (`rar4-compressed`) and confirm cleanup.
+4. Confirm the solid and legacy `.r00` sets are rejected cleanly, and that
+   Finder still shows the RAR icon for every volume.
+
+System decoder updates may change what decodes; expand these claims only after
+independent fixtures pass on both native CI architectures.

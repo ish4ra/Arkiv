@@ -43,12 +43,16 @@ public enum DocumentIconName: String, CaseIterable, Sendable, Codable {
 }
 
 /// Artwork Arkiv draws for names Finder cannot tell apart from a shorter
-/// suffix: compressed TAR with a double suffix, TZST, and split 7z volumes.
-/// Finder types `name.tar.xz` by its last extension (XZ); inside Arkiv the
-/// dedicated archived artwork is used.
+/// suffix: compressed TAR with a double suffix, TZST, split 7z volumes and
+/// multipart RAR volumes. Finder types `name.tar.xz` by its last extension
+/// (XZ) and `name.part2.rar` by `.rar` (RAR); inside Arkiv the dedicated
+/// archived artwork is used.
 public enum DocumentIconExtra: String, CaseIterable, Sendable, Codable {
     case tarGzip = "TAR.GZ", tarBzip2 = "TAR.BZ2", tarXZ = "TAR.XZ", tarZstd = "TAR.ZST", tzst = "TZST"
     case sevenZipVolume = "7z-volume"
+    /// The archived `RAR-volume-future` artwork, kept under its published
+    /// name so theme packs already carrying it need no republication.
+    case rarVolume = "RAR-volume-future"
     /// The Finder icon whose artwork stands in when a theme has no such extra.
     public var fallback: DocumentIconName {
         switch self {
@@ -57,9 +61,21 @@ public enum DocumentIconExtra: String, CaseIterable, Sendable, Codable {
         case .tarXZ: return .txz
         case .tarZstd, .tzst: return .zstd
         case .sevenZipVolume: return .sevenZip
+        case .rarVolume: return .rar
         }
     }
-    public var label: String { self == .sevenZipVolume ? "7Z VOL" : rawValue }
+    public var label: String {
+        switch self {
+        case .sevenZipVolume: return "7Z VOL"
+        case .rarVolume: return "RAR VOL"
+        default: return rawValue
+        }
+    }
+    /// Whether a preview pack must carry this extra's preview when its theme
+    /// lists it. Published preview packs (catalogue v1) were built before Arkiv
+    /// drew RAR volumes: they carry no `RAR-volume-future` preview even though
+    /// the theme packs carry the artwork. A later catalogue may add one.
+    public var previewRequired: Bool { self != .rarVolume }
 }
 
 /// What Arkiv draws for an archive name in its own windows.
@@ -78,6 +94,7 @@ public enum DocumentIconArtwork: Hashable, Sendable {
     public static func forFileName(_ name: String) -> DocumentIconArtwork? {
         let lower = name.lowercased()
         if isSplitSevenZipVolume(lower) { return .extra(.sevenZipVolume) }
+        if isMultipartRARVolume(lower) { return .extra(.rarVolume) }
         let compound: [(String, DocumentIconExtra)] = [(".tar.gz", .tarGzip), (".tar.bz2", .tarBzip2), (".tar.xz", .tarXZ),
                                                         (".tar.zst", .tarZstd), (".tzst", .tzst)]
         for (suffix, extra) in compound where lower.hasSuffix(suffix) && lower.count > suffix.count { return .extra(extra) }
@@ -89,6 +106,21 @@ public enum DocumentIconArtwork: Hashable, Sendable {
         guard let range = lower.range(of: ".7z.", options: .backwards) else { return false }
         let suffix = lower[range.upperBound...]
         return !suffix.isEmpty && suffix.allSatisfy { $0.isASCII && $0.isNumber }
+    }
+
+    /// The engine's multipart RAR name rule (`arkiv_rar_volume_name`):
+    /// `<stem>.part<1–4 ASCII digits>.rar`, any letter case, non-empty stem;
+    /// first and later volumes alike. Only the name is used; the engine then
+    /// admits numbers 1–128 by content. Legacy `.r00` names are not RAR
+    /// volumes to Arkiv.
+    public static func isMultipartRARVolume(_ name: String) -> Bool {
+        let lower = name.lowercased()
+        guard lower.hasSuffix(".rar") else { return false }
+        let base = lower.dropLast(4)
+        let digits = base.reversed().prefix { $0.isASCII && $0.isNumber }
+        guard (1...4).contains(digits.count) else { return false }
+        let head = base.dropLast(digits.count)
+        return head.hasSuffix(".part") && head.count > 5
     }
 }
 
