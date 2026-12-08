@@ -16,6 +16,9 @@ cmp -s LICENSE "$app/Contents/Resources/LICENSE.txt" || fail 'Arkiv GPL-3.0 lice
 grep -q 'GPL-3.0-or-later' "$app/Contents/Resources/NOTICE.txt" || fail 'Arkiv NOTICE is missing.'
 [[ -s "$app/Contents/Resources/licenses/zstd-LICENSE.txt" ]] || fail 'Zstandard BSD license is missing.'
 [[ -s "$app/Contents/Resources/licenses/libarchive-COPYING.txt" ]] || fail 'Libarchive license is missing.'
+[[ -s "$app/Contents/Resources/licenses/xz-0BSD.txt" ]] || fail 'xz 0BSD license is missing.'
+[[ -s "$app/Contents/Resources/licenses/bzip2-LICENSE" ]] || fail 'bzip2 license is missing.'
+grep -q 'SIL OPEN FONT LICENSE Version 1.1' "$app/Contents/Resources/licenses/Inter-OFL.txt" || fail 'Inter OFL 1.1 license is missing.'
 python3 scripts/render-completion-sound.py --verify "$app/Contents/Resources/Arkiv-Extraction-Complete.wav"
 swift scripts/verify-completion-sound.swift "$app/Contents/Resources/Arkiv-Extraction-Complete.wav"
 plutil -lint "$app/Contents/Info.plist"
