@@ -1,9 +1,15 @@
 # Public beta readiness
 
 Assessment for distributing Arkiv to communities such as FMHY, Reddit and
-Discord. Nothing here publishes a build. State as of pull request
-[#8](https://github.com/ish4ra/Arkiv/pull/8) (Ledger redesign, not yet merged;
-published build 30701).
+Discord. Nothing here publishes a build. State as of current `main`: pull
+requests [#9](https://github.com/ish4ra/Arkiv/pull/9),
+[#10](https://github.com/ish4ra/Arkiv/pull/10) (Ledger redesign) and
+[#11](https://github.com/ish4ra/Arkiv/pull/11) (RAR multipart reading, build
+34801) are merged; GitHub Private Vulnerability Reporting is enabled; in-app
+legal notices are added. The last published build verified by hand is 30701.
+Real-Mac acceptance of the redesign and RAR multipart reading, and the Sparkle
+update test from 30701, are still pending owner verification on a physical Mac;
+CI results do not count as that verification.
 
 ## Readiness
 
@@ -27,7 +33,7 @@ published build 30701).
 
 1. **Redesign real-Mac acceptance**: complete
    [real-Mac acceptance](real-mac-acceptance.md) on the maintainer's Mac,
-   merge #8 and publish it through the normal signed channel.
+   publish the merged redesign through the normal signed channel.
 2. **Update path from 30701**: confirm Check for Updates from 30701 installs
    the redesign build and keeps preferences and themes (acceptance §1).
 3. **Project licence: done.** Arkiv is GPL-3.0-or-later, with a separate
@@ -50,10 +56,10 @@ published build 30701).
    notarization, RAR read-only, editing limited to eligible ZIP/7z, no Finder
    theme switching and development-quality status are a fixed section of the
    [release notes template](release-notes-template.md).
-7. **Private vulnerability reporting enabled on GitHub** (repository
-   Settings → Code security → Private vulnerability reporting). The new
+7. **Private vulnerability reporting enabled on GitHub: done**
+   (repository Settings → Code security → Private vulnerability reporting).
    [`SECURITY.md`](../SECURITY.md) and the issue-form security link point to
-   it; until it is enabled that route does not work.
+   it.
 
 ### Recommended, not mandatory
 
@@ -61,7 +67,7 @@ published build 30701).
   most likely early requests.
 * A permanent "latest build" URL (proposal in [download links](release.md#download-links)).
 * `SECURITY.md` at the repository root with a private reporting route:
-  **done** ([`SECURITY.md`](../SECURITY.md)); depends on must-fix item 7.
+  **done** ([`SECURITY.md`](../SECURITY.md)); item 7 is done.
 * Real-Mac launch time, memory and idle CPU figures in the README.
 * Developer ID signing and notarization (paid Apple Developer Program): the
   single biggest improvement to first-run trust, but not required for a beta

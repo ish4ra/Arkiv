@@ -24,6 +24,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let finderDeliveryDiagnostic = FinderDeliveryDiagnostic.fromArguments()
     private(set) lazy var settings = SettingsWindowController(preferences: preferences, recents: recents,
         updates: updates, showFinder: { [weak self] in self?.showFinderIntegration(nil) })
+    @objc func showAbout(_ sender: Any?) {
+        NSApp.orderFrontStandardAboutPanel(options: [.credits: LegalNotices.credits()])
+    }
+    @objc func showLegalNotices(_ sender: Any?) {
+        guard let url = LegalNotices.resource(LegalNotices.noticesFile) else { NSSound.beep(); return }
+        NSWorkspace.shared.open(url)
+    }
     @objc func showSettings(_ sender: Any?) {
         beginInteractiveSession()
         settings.present()
@@ -192,7 +199,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func buildMenus() {
         let main = NSMenu()
         let application = NSMenu()
-        application.addItem(withTitle: "About Arkiv", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+        let about = application.addItem(withTitle: "About Arkiv", action: #selector(showAbout(_:)), keyEquivalent: "")
+        about.target = self
+        let legal = application.addItem(withTitle: "Licences and Acknowledgements…", action: #selector(showLegalNotices(_:)), keyEquivalent: "")
+        legal.target = self
         let settingsItem = application.addItem(withTitle: "Settings…", action: #selector(showSettings(_:)), keyEquivalent: ",")
         settingsItem.target = self
         application.addItem(.separator())

@@ -76,6 +76,7 @@ cp licenses/zstd-LICENSE.txt "$app/Contents/Resources/licenses/"
 cp licenses/libarchive-COPYING.txt "$app/Contents/Resources/licenses/"
 cp Vendor/7zip/License.txt "$app/Contents/Resources/licenses/7zip-License.txt"
 cp Vendor/7zip/copying.txt "$app/Contents/Resources/licenses/7zip-LGPL.txt"
+cp design/document-icons/fonts/OFL.txt "$app/Contents/Resources/licenses/Inter-OFL.txt"
 stage=finder-extension
 scripts/build-finder-extension.sh "$app" "$architecture"
 stage=sign
