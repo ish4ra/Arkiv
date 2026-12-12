@@ -6,10 +6,13 @@ requests [#9](https://github.com/ish4ra/Arkiv/pull/9),
 [#10](https://github.com/ish4ra/Arkiv/pull/10) (Ledger redesign) and
 [#11](https://github.com/ish4ra/Arkiv/pull/11) (RAR multipart reading, build
 34801) are merged; GitHub Private Vulnerability Reporting is enabled; in-app
-legal notices are added. The last published build verified by hand is 30701.
-Real-Mac acceptance of the redesign and RAR multipart reading, and the Sparkle
-update test from 30701, are still pending owner verification on a physical Mac;
-CI results do not count as that verification.
+legal notices are added ([#12](https://github.com/ish4ra/Arkiv/pull/12)).
+**Public Beta 1 is build 35301** (`dev-35301`, 2026-12-12). The owner reported
+a pass of the short M1 Mac check on it: Sparkle update with preferences and
+themes kept, About and Licences and Acknowledgements, theme switching, and
+opening and extracting ZIP, 7z and multipart RAR. The complete
+[real-Mac acceptance](real-mac-acceptance.md) list is still open; CI results
+do not count as that verification.
 
 ## Readiness
 
