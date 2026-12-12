@@ -41,6 +41,9 @@ the catalogue.
 * The Finder Sync extension (`ArkivFinderSync.appex`) runs in the App Sandbox
   without network access.
 * Finder Services, Quick Look and drag and drop.
+* **Settings → General → Support Arkiv.** The GitHub Sponsors, Patreon and
+  Ko-fi buttons only hand the link to your default web browser when you click
+  one. Arkiv makes no request itself, and nothing is opened automatically.
 
 ## What stays on your Mac
 

@@ -159,20 +159,21 @@ A format is listed only once automated fixture tests pass. Recognising an extens
 ⁶ TAR has no per-entry checksum, so a passing test is reported as a warning; compressed wrappers are checked separately.<br>
 ⁷ A frame without a checksum produces a warning.<br>
 ⁸ RAR4 Store/Normal/Best and RAR5 stored/compressed; encrypted and solid RAR are rejected (<a href="docs/rar-compatibility.md">RAR matrix</a>).<br>
-⁹ In review, not yet in a published build: read-only <code>name.part1.rar</code> sets, opened from any volume. Verified by CI, not yet on a real Mac. Legacy <code>.r00</code> naming is unsupported (<a href="docs/rar-compatibility.md#multipart-rar--milestone-5">multipart RAR</a>).
+⁹ Since build 35301 (Public Beta 1): read-only <code>name.part1.rar</code> sets, opened from any volume. Verified by CI and opened and extracted on the maintainer's Mac. Legacy <code>.r00</code> naming is unsupported (<a href="docs/rar-compatibility.md#multipart-rar--milestone-5">multipart RAR</a>).
 </sub></p>
 
 **Not supported:** RAR creation, legacy <code>.r00</code> RAR volumes, solid or encrypted RAR, encrypted ZIP editing, ZIP64 AES, legacy ZipCrypto, split ZIP, Zstandard dictionaries and multi-frame streams, ZIPX and disk images. Details: [format evidence](docs/archive-formats.md) · [ZIP AES](docs/zip-aes.md) · [7z](docs/sevenzip.md) · [split 7z](docs/multipart.md) · [compressed TAR](docs/compressed-tar.md) · [Zstandard](docs/zstandard.md) · [standalone compression](docs/standalone-compression.md).
 
 ## Download and install
 
-<p align="center"><a href="https://github.com/ish4ra/Arkiv/releases/tag/dev-30701"><b>Download Arkiv development build 30701</b></a> &nbsp;·&nbsp; Universal &nbsp;·&nbsp; macOS 13 or later<br><sub><a href="https://github.com/ish4ra/Arkiv/releases?q=Arkiv+Development&amp;expanded=true">All Arkiv application builds, newest first</a> (excludes document icon theme packs)</sub></p>
+<p align="center"><a href="https://github.com/ish4ra/Arkiv/releases/tag/dev-35301"><b>Download Arkiv Public Beta 1 (build 35301)</b></a> &nbsp;·&nbsp; Universal &nbsp;·&nbsp; macOS 13 or later<br><sub><a href="https://github.com/ish4ra/Arkiv/releases?q=Arkiv+Development&amp;expanded=true">All Arkiv application builds, newest first</a> (excludes document icon theme packs)</sub></p>
 
 There is no stable release yet. **Universal** builds run on both Apple Silicon and Intel Macs; **arm64** builds run on Apple Silicon only.
 
 | Option | Best for | Where |
 | --- | --- | --- |
-| **Signed development release** (Universal) | The quickest first install, on any supported Mac; no GitHub account needed | [Arkiv application builds](https://github.com/ish4ra/Arkiv/releases?q=Arkiv+Development&expanded=true): open the newest **Arkiv Development _build_** (currently [`dev-30701`](https://github.com/ish4ra/Arkiv/releases/tag/dev-30701)) and download `Arkiv-universal.zip` |
+| **Public beta** (Universal) | The quickest first install, on any supported Mac; no GitHub account needed | [**Arkiv Public Beta 1 (build 35301)**](https://github.com/ish4ra/Arkiv/releases/tag/dev-35301): download `Arkiv-universal.zip` |
+| **Newer development builds** (Universal) | Trying changes made after the beta | [Arkiv application builds](https://github.com/ish4ra/Arkiv/releases?q=Arkiv+Development&expanded=true): open the newest **Arkiv Development _build_** and download `Arkiv-universal.zip` |
 | **Development DMG** (arm64 or Universal) | A smaller Apple Silicon–only build, or a disk image | [macOS foundation runs on `main`](https://github.com/ish4ra/Arkiv/actions/workflows/macos.yml?query=branch%3Amain+is%3Asuccess) → **Artifacts** (sign in to GitHub): `Arkiv-arm64-development-dmg` or `Arkiv-universal-development-dmg`, each with a SHA-256 checksum |
 | **In-app updates** | Staying current after the first install | **Arkiv → Check for Updates…** |
 
@@ -203,10 +204,10 @@ These protections have known limits. For example, the Finder extension's handoff
 
 | State | What |
 | --- | --- |
-| **Published** in development build 30701 | Archive browser, search and Quick Look · extraction · ZIP, 7z, TAR and Zstandard creation · ZIP and 7z editing · split 7z · RAR reading · Finder integration · signed Sparkle updates · Settings · document icon themes with the production catalogue (20 themes) |
-| **In review** | RAR multipart reading (milestone 5, CI-verified, real-Mac acceptance outstanding) · Complete UI redesign: welcome window, archive window, sidebar Settings, theme gallery, accent and density customization ([design](docs/ui-redesign.md)) · Quick Look thumbnail prototype and Finder feasibility report |
+| **Published** in Public Beta 1 (build 35301) | Archive browser, search and Quick Look · extraction · ZIP, 7z, TAR and Zstandard creation · ZIP and 7z editing · split 7z · RAR reading, including multipart `name.partN.rar` sets · Finder integration · signed Sparkle updates · redesigned interface with sidebar Settings, accent and density customization ([design](docs/ui-redesign.md)) · document icon themes with the production catalogue (20 themes) · in-app licence notices |
+| **In review** | Quick Look thumbnail prototype and Finder feasibility report |
 | **Awaiting real-Mac validation** | The redesigned interface · complete theme acceptance (persistence, offline, removal, every in-app icon) · broader Finder extension acceptance · Finder rendering of the document icons · app icon at Dock and Finder sizes · ZIP and TAR associations |
-| **Next** | Redesign acceptance and release · real-Mac acceptance of RAR multipart reading (5) · Split ZIP (6) · Public beta hardening (7) · Community launch (8) · remaining archive-engine work ([public beta plan](docs/public-beta-plan.md)) |
+| **Next** | Complete real-Mac acceptance of the redesign · Split ZIP (6) · Public beta hardening (7) · Community launch (8) · remaining archive-engine work ([public beta plan](docs/public-beta-plan.md)) |
 | **Planned** | More RAR methods, encrypted ZIP editing, editing more formats, archive comments · checksums, split/combine, benchmark, command-line companion · a Quick Look extension for archives · Developer ID signing and notarization |
 
 The complete queue is in the [roadmap](docs/roadmap.md), the current state of every feature in the [feature matrix](docs/feature-matrix.md), and the full plan in the [specification](ARKIV_SPEC.md).
@@ -240,6 +241,14 @@ Arkiv is a Swift package: an AppKit app (`ArkivApp`) on a UI-independent engine 
 | **Releasing** | [Real-Mac acceptance](docs/real-mac-acceptance.md) · [Public beta plan](docs/public-beta-plan.md) · [Beta release notes template](docs/release-notes-template.md) · [Testing the beta](docs/testing-the-beta.md) · [Licensing](docs/licensing-assessment.md) · [Contributing](CONTRIBUTING.md) · [Quick Look feasibility](docs/quicklook-thumbnail-feasibility.md) |
 
 Found a problem? [Open an issue](https://github.com/ish4ra/Arkiv/issues/new/choose) using the bug report or archive compatibility form (a free GitHub account is needed); it asks for your macOS version, Mac model, Arkiv build (Arkiv → About Arkiv) and the steps to reproduce it. Please never attach archives that contain private data or passwords. Security problems: report them privately as described in [SECURITY.md](SECURITY.md).
+
+## Support Arkiv
+
+Arkiv is free and open source, and always will be. If it is useful to you, you can support its development; donations are optional and unlock nothing.
+
+[**GitHub Sponsors**](https://github.com/sponsors/ish4ra) &nbsp;·&nbsp; [**Patreon**](https://www.patreon.com/c/ish4ra) &nbsp;·&nbsp; [**Ko-fi**](https://ko-fi.com/ish4ra)
+
+The same links are behind the repository's **Sponsor** button, and in the app under **Settings → General → Support Arkiv** (development builds after 35301).
 
 ## Licensing
 

@@ -70,6 +70,15 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTa
     // General
     let finderStatus = NSTextField(labelWithString: "")
     let recentSummary = NSTextField(labelWithString: "")
+    /// One button per `SupportLinks.platforms` entry, in the same order.
+    private(set) lazy var supportButtons: [NSButton] = SupportLinks.platforms.enumerated().map { index, platform in
+        let control = self.button(platform.buttonTitle, #selector(self.openSupportLink(_:)))
+        control.tag = index
+        control.toolTip = platform.url.absoluteString
+        return control
+    }
+    /// Opens a support link in the default browser; replaced in tests.
+    var openURL: (URL) -> Void = { _ = NSWorkspace.shared.open($0) }
     // Appearance
     let appearancePicker = NSSegmentedControl(labels: AppAppearance.allCases.map(\.title), trackingMode: .selectOne, target: nil, action: nil)
     let accentPicker = AccentPicker()
@@ -253,7 +262,11 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTa
         let history = SettingsForm.section("Recent Archives", [
             SettingsForm.row("Recent archives", control: button("Clear Recent Archives", #selector(clearRecents(_:))), detailLabel: recentSummary),
         ], footnote: "Clears File → Open Recent and the list in the welcome window. Archives on disk are not changed.")
-        return SettingsForm.scrollingPane([finder, history])
+        let support = SettingsForm.section("Support Arkiv", supportButtons.enumerated().map { index, button in
+            let platform = SupportLinks.platforms[index]
+            return SettingsForm.row(platform.name, detail: platform.detail, control: button)
+        }, footnote: SupportLinks.footnote)
+        return SettingsForm.scrollingPane([finder, history, support])
     }
 
     private func makeAppearance() -> NSView {
@@ -405,6 +418,10 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTa
         refresh()
     }
     @objc func openFinder(_ sender: Any?) { showFinder() }
+    @objc func openSupportLink(_ sender: NSButton) {
+        guard SupportLinks.platforms.indices.contains(sender.tag) else { return }
+        openURL(SupportLinks.platforms[sender.tag].url)
+    }
 
     // MARK: Sidebar
 
