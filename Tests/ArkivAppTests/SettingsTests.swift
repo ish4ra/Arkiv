@@ -86,4 +86,39 @@ final class SettingsTests: XCTestCase {
         updates.automaticChecks = true
         XCTAssertNil(updates.automaticChecks)
     }
+
+    @MainActor
+    func testSupportSectionOpensEachDonationLinkOnlyWhenClicked() throws {
+        _ = NSApplication.shared
+        let name = "Arkiv.Settings.Support.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let updates = UpdateController(publicKey: { nil }, makeDriver: { XCTFail("Keyless build"); return SettingsUpdaterDriver() })
+        let recents = RecentArchives(urls: { [] }, note: { _ in }, clear: {})
+        let controller = SettingsWindowController(preferences: AppPreferences(defaults: defaults), recents: recents, updates: updates, showFinder: {})
+        var opened: [URL] = []
+        controller.openURL = { opened.append($0) }
+        controller.select(.general)
+        XCTAssertTrue(opened.isEmpty, "Showing Settings must not open any link")
+
+        XCTAssertEqual(SupportLinks.platforms.map(\.name), ["GitHub Sponsors", "Patreon", "Ko-fi"])
+        XCTAssertEqual(controller.supportButtons.map(\.title), SupportLinks.platforms.map(\.buttonTitle))
+        for button in controller.supportButtons {
+            XCTAssertNotNil(button.window, "\(button.title) is laid out in the General pane")
+            button.performClick(nil)
+        }
+        XCTAssertEqual(opened.map(\.absoluteString), [
+            "https://github.com/sponsors/ish4ra",
+            "https://www.patreon.com/c/ish4ra",
+            "https://ko-fi.com/ish4ra",
+        ])
+        XCTAssertTrue(opened.allSatisfy { $0.scheme == "https" })
+
+        // The repository Sponsor button lists the same platforms.
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let funding = try String(contentsOf: root.appendingPathComponent(".github/FUNDING.yml"), encoding: .utf8)
+        for line in ["github: ish4ra", "patreon: ish4ra", "ko_fi: ish4ra"] {
+            XCTAssertTrue(funding.contains(line), "FUNDING.yml lists \(line)")
+        }
+    }
 }

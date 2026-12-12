@@ -25,6 +25,11 @@ from General to Appearance. Stored values are unchanged (see
   **Clear Recent Archives**. This uses the existing NSDocumentController
   history (also shown in the welcome window). It never deletes archives and no
   separate history database exists.
+* **Support Arkiv** — optional donation links: **GitHub Sponsors**,
+  **Patreon** and **Ko-fi**. Each button opens the page in your default
+  browser only when clicked; Arkiv itself sends no request and donations
+  unlock nothing. The same platforms appear in the repository's **Sponsor**
+  button (`.github/FUNDING.yml`); links live in `SupportLinks.swift`.
 
 ## Appearance
 

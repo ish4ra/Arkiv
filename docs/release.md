@@ -30,7 +30,7 @@ separate prereleases named **Arkiv document icon themes _N_** with tag
 
 | Link | Behaviour | Maintenance |
 | --- | --- | --- |
-| `https://github.com/ish4ra/Arkiv/releases/tag/dev-<build>` (README button) | Exactly one verified, published build | Update the README button when a build is accepted for users (currently `dev-30701`) |
+| `https://github.com/ish4ra/Arkiv/releases/tag/dev-<build>` (README button) | Exactly one verified, published build | Update the README button when a build is accepted for users (currently `dev-35301`, Public Beta 1) |
 | `https://github.com/ish4ra/Arkiv/releases?q=Arkiv+Development&expanded=true` | GitHub's public release search: application builds only, newest first; drafts never appear; no login | None |
 | `https://github.com/ish4ra/Arkiv/releases/latest` | **Not used.** GitHub's "latest" ignores prereleases, so it returns 404 for Arkiv; theme releases would also compete if one were ever made a full release | — |
 | Sparkle feed (`updates` branch) | In-app updates; unchanged | Published by the release workflow |
