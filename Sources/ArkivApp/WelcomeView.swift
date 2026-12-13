@@ -128,9 +128,17 @@ final class WelcomeView: ArkivCanvasView {
         settingsButton.translatesAutoresizingMaskIntoConstraints = false
         addSubview(settingsButton)
 
+        // Centred slightly above the middle, but kept below the Settings
+        // button when the window is short. Both are preferences below
+        // windowSizeStayPut, so this view never makes the window taller (it
+        // keeps its constraints while hidden behind an open archive).
+        let centred = columns.centerYAnchor.constraint(equalTo: centerYAnchor, constant: -16)
+        centred.priority = NSLayoutConstraint.Priority(480)
+        let clearOfSettings = columns.topAnchor.constraint(greaterThanOrEqualTo: settingsButton.bottomAnchor, constant: 6)
+        clearOfSettings.priority = NSLayoutConstraint.Priority(490)
         NSLayoutConstraint.activate([
             columns.centerXAnchor.constraint(equalTo: centerXAnchor),
-            columns.centerYAnchor.constraint(equalTo: centerYAnchor, constant: -16),
+            centred, clearOfSettings,
             columns.leadingAnchor.constraint(greaterThanOrEqualTo: leadingAnchor, constant: 28),
             columns.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -28),
             columns.topAnchor.constraint(greaterThanOrEqualTo: topAnchor, constant: 16),
@@ -143,8 +151,6 @@ final class WelcomeView: ArkivCanvasView {
             settingsButton.heightAnchor.constraint(equalToConstant: Self.settingsButtonSide),
             settingsButton.centerYAnchor.constraint(equalTo: topAnchor, constant: Self.titlebarCenterline),
             settingsButton.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -14),
-            // Never over the recents column, even at the minimum window size.
-            columns.topAnchor.constraint(greaterThanOrEqualTo: settingsButton.bottomAnchor, constant: 6),
         ])
     }
 
