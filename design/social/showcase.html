@@ -1,0 +1,128 @@
+<!doctype html>
+<!--
+  Arkiv Public Beta 1: feature showcase poster. Design-time only; rendered to
+  docs/media/social by render-posters.mjs (?w=…&h=… picks the output size).
+  To use a newer capture, change SCREENSHOT below (or pass ?shot=<path
+  relative to this file>). Icons are unmodified production assets.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="social.css">
+<style>
+  .content {
+    position: absolute; left: 124px; top: 0; bottom: 0; width: 600px;
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  .identity { display: flex; align-items: center; gap: 28px; }
+  .identity .app-icon { width: 118px; height: 118px; }
+  .identity .names { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+  .identity .wordmark { font-size: 92px; }
+  .identity .beta { font-size: 16px; }
+  .brass-rule { width: 360px; margin-top: 40px; }
+
+  .highlights { list-style: none; margin: 38px 0 0; padding: 0; display: flex; flex-direction: column; gap: 24px; }
+  .highlights li { display: flex; align-items: center; gap: 22px; }
+  .highlights .badge {
+    flex: none; width: 60px; height: 60px; border-radius: 16px; display: grid; place-items: center;
+    color: var(--brass-hi);
+    background: linear-gradient(180deg, rgba(112,58,71,0.85), rgba(48,26,43,0.9));
+    box-shadow: inset 0 0 0 1.5px rgba(205,166,108,0.55), 0 8px 20px rgba(0,0,0,0.4);
+  }
+  .highlights .badge svg { width: 30px; height: 30px; }
+  .highlights .title { display: block; font-weight: 700; font-size: 31px; letter-spacing: -0.01em; color: var(--ivory); line-height: 1.12; }
+  .highlights .sub { display: block; font-weight: 600; font-size: 22px; color: rgba(245,233,222,0.62); margin-top: 4px; line-height: 1.2; }
+
+  .cta-block { margin-top: 46px; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
+  .cta-block .cta-meta { flex-direction: row; align-items: center; gap: 22px; }
+  .cta-block .cta-meta .sub { font-size: 18px; }
+
+  .showcase { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; }
+  .frame {
+    position: relative; border-radius: 14px; overflow: hidden; background: #1E1E1E;
+    box-shadow: 0 0 0 1px rgba(0,0,0,0.9), inset 0 0 0 1px rgba(255,255,255,0.12),
+                0 50px 120px rgba(0,0,0,0.65), 0 18px 40px rgba(0,0,0,0.45);
+  }
+  .frame img { display: block; width: 100%; height: auto; }
+  .frame::after { /* window rim highlight, as macOS draws on dark windows */
+    content: ""; position: absolute; inset: 0; border-radius: 14px; pointer-events: none;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.13), inset 0 1px 0 rgba(255,255,255,0.10);
+  }
+  .backlight {
+    position: absolute; inset: -18% -12%; border-radius: 50%;
+    background:
+      radial-gradient(closest-side at 40% 45%, rgba(112,58,71,0.6), rgba(112,58,71,0) 75%),
+      radial-gradient(closest-side at 70% 70%, rgba(74,156,130,0.16), rgba(74,156,130,0) 70%);
+  }
+  .showcase .doc { z-index: 2; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="rules"></div>
+  <div class="spine"></div>
+  <div class="stud"></div>
+
+  <div class="content">
+    <div class="identity">
+      <div class="app-icon"><img src="../../branding/Arkiv-AppIcon-512.png" alt=""></div>
+      <div class="names">
+        <h1 class="wordmark">Arkiv</h1>
+        <span class="beta"><span class="dot"></span>Public Beta 1</span>
+      </div>
+    </div>
+    <div class="brass-rule"></div>
+    <ul class="highlights">
+      <li><span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A2 2 0 0 1 5 5.5h4l2 2.2h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="13" cy="13.5" r="2.6"/><path d="M15 15.5l2 2"/></svg></span>
+        <span><span class="title">Browse like folders</span><span class="sub">Quick Look &amp; Search inside archives</span></span></li>
+      <li><span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/><path d="M12 14.5v2.5"/></svg></span>
+        <span><span class="title">Create &amp; edit ZIP and 7z</span><span class="sub">AES-256 encryption, split volumes</span></span></li>
+      <li><span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.4-7.5 9.5-4.3-1.1-7.5-4.9-7.5-9.5V6z"/><path d="M8.8 12.2l2.3 2.3 4.4-4.6"/></svg></span>
+        <span><span class="title">Safe extraction</span><span class="sub">Never overwrites your files</span></span></li>
+      <li><span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.4-7.5-10A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.9c0 5.6-7.5 10-7.5 10z"/></svg></span>
+        <span><span class="title">Free &amp; open source</span><span class="sub">Zero telemetry · GPL-3.0</span></span></li>
+    </ul>
+    <div class="cta-block">
+      <span class="cta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v11"/><path d="M7.2 10l4.8 4.8 4.8-4.8"/><path d="M4 15.5v2.8A2.2 2.2 0 0 0 6.2 20.5h11.6a2.2 2.2 0 0 0 2.2-2.2v-2.8"/></svg>Download for macOS</span>
+      <div class="cta-meta">
+        <span class="url"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg>github.com/ish4ra/Arkiv</span>
+        <span class="sub">macOS 13+ · Universal · Free</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="showcase" id="showcase">
+    <div style="position: relative">
+      <div class="backlight"></div>
+      <div class="frame"><img id="shot" alt=""></div>
+    </div>
+  </div>
+</div>
+<script src="poster.js"></script>
+<script>
+  // Swap for a real-Mac capture when one exists (any 16:10 window capture works).
+  const SCREENSHOT = '../../docs/screenshots/05-browser-wide-dark.png';
+  const q = new URLSearchParams(location.search);
+  document.getElementById('shot').src = q.get('shot') || SCREENSHOT;
+
+  const W = parseFloat(getComputedStyle(document.querySelector('.stage')).getPropertyValue('--W'));
+  const left = 700, right = 80;
+  const show = document.getElementById('showcase');
+  Object.assign(show.style, { left: left + 'px', width: (W - left - right) + 'px' });
+  const holder = show.firstElementChild;
+  holder.style.width = '100%';
+
+  // Two Seal Dark icons resting on the window's lower-left corner for depth.
+  // They sit over the empty middle of the window's bottom bar, clear of its
+  // path (left) and status (right) text.
+  for (const [name, x, y, s] of [['ZIP', 0.36, 96, 156], ['7z', 0.36, 104, 116]]) {
+    const el = document.createElement('div');
+    el.className = 'doc';
+    const offset = name === 'ZIP' ? 0 : 136;
+    Object.assign(el.style, { left: `calc(${x * 100}% + ${offset}px)`, bottom: -y + 'px', width: s + 'px', height: s + 'px' });
+    el.innerHTML = `<img alt="" src="../../Resources/DocumentIcons/Arkiv-${name}.iconset/icon_256x256.png">`;
+    holder.appendChild(el);
+  }
+</script>
+</body>
+</html>

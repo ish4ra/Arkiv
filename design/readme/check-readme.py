@@ -23,6 +23,7 @@ DOCUMENTS = [ROOT / 'README.md', MEDIA / 'README.md', ROOT / 'docs/user-guide.md
              ROOT / 'docs/document-icon-theme-launch.md']
 HERO = dict(width=1280, height=440, frames=120, delay_cs=5)
 BUDGET = {'arkiv-hero.gif': 1_000_000, 'arkiv-hero.jpg': 250_000, 'total': 2_000_000}
+SOCIAL_LIMIT = 5_000_000
 
 
 def slug(heading):
@@ -120,8 +121,13 @@ def check_media(errors):
     if frames != HERO['frames'] or set(delays) != {HERO['delay_cs']}:
         errors.append(f'hero GIF has {frames} frames with delays {sorted(set(delays))}')
     total = 0
+    for poster in sorted((MEDIA / 'social').glob('*.png')):
+        # Social posters are not shown on the homepage; each must stay
+        # under the 5 MB image limit of X and LinkedIn.
+        if poster.stat().st_size > SOCIAL_LIMIT:
+            errors.append(f'social/{poster.name} is {poster.stat().st_size} bytes (limit {SOCIAL_LIMIT})')
     for file in sorted(MEDIA.rglob('*')):
-        if file.is_file() and file.name != 'README.md':
+        if file.is_file() and file.name != 'README.md' and 'social' not in file.relative_to(MEDIA).parts:
             total += file.stat().st_size
             limit = BUDGET.get(file.name)
             if limit and file.stat().st_size > limit:
