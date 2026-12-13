@@ -1,0 +1,109 @@
+/*
+  Shared look of the Arkiv social posters. Design-time only.
+  Palette: the production values listed in design/readme/hero.html.
+  Every poster is laid out on a canvas 900 units high (width = 900 × aspect)
+  and zoomed to the output size, so 16:9 and 1.91:1 share one layout.
+*/
+@font-face { font-family: "Inter Display"; font-weight: 600; src: url("../document-icons/fonts/InterDisplay-SemiBold.otf"); }
+@font-face { font-family: "Inter Display"; font-weight: 700; src: url("../document-icons/fonts/InterDisplay-Bold.otf"); }
+
+:root {
+  --plum-hi: #703A47; --plum-lo: #301A2B;
+  --page-hi: #4C2C3F; --page-lo: #1E111A; --spine-lo: #0C060A;
+  --brass-hi: #F4E2B8; --brass-mid: #CDA66C; --brass-lo: #8C6538;
+  --ivory: #F5E9DE;
+  --jade-hi: #CFF0D4; --jade-lo: #4A9C82;
+  --W: 1600px;   /* canvas width in units; set by poster.js */
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; overflow: hidden; background: var(--spine-lo); }
+.stage {
+  position: relative; width: var(--W); height: 900px; overflow: hidden;
+  font-family: "Inter Display", sans-serif; color: var(--ivory);
+  -webkit-font-smoothing: antialiased;
+  background:
+    radial-gradient(1100px 760px at 20% 36%, rgba(112, 58, 71, 0.62), rgba(112, 58, 71, 0) 70%),
+    radial-gradient(760px 620px at 84% 70%, rgba(76, 44, 63, 0.72), rgba(76, 44, 63, 0) 72%),
+    radial-gradient(520px 420px at 92% 12%, rgba(74, 156, 130, 0.10), rgba(74, 156, 130, 0) 70%),
+    linear-gradient(160deg, var(--page-lo) 0%, #160C13 55%, var(--spine-lo) 100%);
+}
+/* Ledger rules, brass spine and jade stud: the document icons' motifs. */
+.rules {
+  position: absolute; right: 0; top: 0; bottom: 0; width: 58%;
+  background: repeating-linear-gradient(180deg, rgba(245,233,222,0) 0 55px, rgba(245,233,222,0.035) 55px 56px);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 40%, #000 100%);
+}
+.spine {
+  position: absolute; left: 60px; top: 0; bottom: 0; width: 1px;
+  background: linear-gradient(180deg, rgba(205,166,108,0) 0%, rgba(205,166,108,0.45) 28%, rgba(205,166,108,0.45) 72%, rgba(205,166,108,0) 100%);
+}
+.spine.right { left: auto; right: 60px; }
+.stud {
+  position: absolute; left: 53.5px; top: 443.5px; width: 14px; height: 14px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #F0FFF6 0%, var(--jade-hi) 40%, var(--jade-lo) 100%);
+  box-shadow: 0 0 0 2.5px rgba(205,166,108,0.85), 0 3px 6px rgba(0,0,0,0.6);
+}
+
+/* Identity */
+.app-icon { position: relative; flex: none; }
+.app-icon img { position: relative; display: block; width: 100%; height: 100%; }
+.app-icon::before { /* plum and jade ambience behind the unmodified icon */
+  content: ""; position: absolute; inset: -60%; border-radius: 50%;
+  background:
+    radial-gradient(closest-side at 46% 48%, rgba(112,58,71,0.7) 0%, rgba(112,58,71,0.25) 45%, rgba(112,58,71,0) 100%),
+    radial-gradient(closest-side at 60% 60%, rgba(74,156,130,0.22) 0%, rgba(74,156,130,0) 70%);
+}
+.wordmark {
+  margin: 0; font-weight: 700; line-height: 0.9; letter-spacing: -0.02em;
+  background: linear-gradient(100deg, var(--ivory) 0%, var(--ivory) 52%, var(--brass-hi) 78%, var(--ivory) 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.beta {
+  display: inline-flex; align-items: center; gap: 0.55em; white-space: nowrap;
+  font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--brass-hi);
+  padding: 0.62em 1.05em 0.6em 0.85em; border-radius: 999px;
+  background: linear-gradient(180deg, rgba(205,166,108,0.20), rgba(140,101,56,0.12));
+  box-shadow: inset 0 0 0 1.5px rgba(205,166,108,0.65), 0 6px 18px rgba(0,0,0,0.35);
+}
+.beta .dot {
+  width: 0.62em; height: 0.62em; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #F0FFF6 0%, var(--jade-hi) 40%, var(--jade-lo) 100%);
+  box-shadow: 0 0 0.5em rgba(207,240,212,0.55);
+}
+.tagline { margin: 0; font-weight: 600; letter-spacing: -0.01em; color: var(--brass-mid); }
+.brass-rule { height: 1.5px; background: linear-gradient(90deg, rgba(205,166,108,0.95), rgba(205,166,108,0)); }
+
+/* Pills */
+.pills { display: flex; flex-wrap: wrap; gap: 12px; }
+.pill {
+  display: inline-flex; align-items: center; gap: 10px; white-space: nowrap;
+  font-weight: 600; font-size: 20px; letter-spacing: 0.005em; color: rgba(245,233,222,0.92);
+  padding: 11px 18px 11px 15px; border-radius: 999px;
+  background: linear-gradient(180deg, rgba(245,233,222,0.085), rgba(245,233,222,0.04));
+  box-shadow: inset 0 0 0 1px rgba(245,233,222,0.14), 0 8px 22px rgba(0,0,0,0.28);
+}
+.pill svg { width: 20px; height: 20px; flex: none; color: var(--brass-mid); }
+
+/* Call to action */
+.cta-row { display: flex; align-items: center; gap: 30px; }
+.cta {
+  display: inline-flex; align-items: center; gap: 16px; white-space: nowrap;
+  font-weight: 700; font-size: 30px; letter-spacing: -0.005em; color: #2A1622;
+  padding: 20px 36px 20px 26px; border-radius: 18px;
+  background: linear-gradient(180deg, #F8EBCB 0%, var(--brass-hi) 30%, var(--brass-mid) 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.7), inset 0 -2px 0 rgba(140,101,56,0.55),
+              0 0 0 1px rgba(140,101,56,0.65), 0 18px 40px rgba(0,0,0,0.5), 0 0 60px rgba(205,166,108,0.18);
+}
+.cta svg { width: 34px; height: 34px; flex: none; }
+.cta-meta { display: flex; flex-direction: column; gap: 8px; }
+.cta-meta .sub { font-weight: 600; font-size: 22px; letter-spacing: 0.03em; color: rgba(245,233,222,0.62); white-space: nowrap; }
+.cta-meta .url { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; font-size: 25px; color: var(--ivory); white-space: nowrap; }
+.cta-meta .url svg { width: 22px; height: 22px; color: var(--brass-mid); }
+
+/* Seal Dark document icons, placed and scaled only */
+.doc { position: absolute; }
+.doc img { position: relative; display: block; width: 100%; height: 100%; }
+.doc::after { /* soft contact shadow under the artwork's own drop shadow */
+  content: ""; position: absolute; left: 16%; right: 16%; bottom: -5%; height: 9%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0,0,0,0.6), rgba(0,0,0,0)); z-index: -1;
+}

@@ -40,6 +40,14 @@ The hero places, scales and moves the unmodified Tension Seal app icon
 Lettering is Inter Display 4.0 SemiBold and Bold, the fonts already vendored in
 `design/document-icons/fonts` (SIL OFL 1.1).
 
+## Social posters
+
+`social/` holds the Public Beta 1 launch posters (`arkiv-launch-*` and
+`arkiv-showcase-*`, each at 1600 × 900 and 1200 × 630, rendered at 2×). They
+are for posting on social media, are not shown on the homepage and do not count
+towards its size budget. Sources and the render command:
+[`design/social`](../../design/social/README.md).
+
 ## Rebuilding
 
 See [`design/readme`](../../design/readme/README.md). After any change, run:

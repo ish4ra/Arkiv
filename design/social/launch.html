@@ -1,0 +1,89 @@
+<!doctype html>
+<!--
+  Arkiv Public Beta 1: hero launch poster. Design-time only; rendered to
+  docs/media/social by render-posters.mjs (?w=…&h=… picks the output size).
+  The app icon and Seal Dark document icons are unmodified production assets,
+  only placed and scaled.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="social.css">
+<style>
+  .content {
+    position: absolute; left: 124px; top: 0; bottom: 0; width: 940px;
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  .identity { display: flex; align-items: center; gap: 44px; }
+  .identity .app-icon { width: 196px; height: 196px; }
+  .identity .names { display: flex; flex-direction: column; align-items: flex-start; gap: 22px; }
+  .identity .wordmark { font-size: 148px; }
+  .identity .beta { font-size: 20px; }
+  .brass-rule { width: 420px; margin-top: 48px; }
+  .tagline { font-size: 60px; margin-top: 26px; }
+  .pills { margin-top: 38px; max-width: 940px; flex-wrap: nowrap; }
+  .cta-row { margin-top: 54px; }
+
+  .cluster { position: absolute; top: 486px; }
+  .floor {
+    position: absolute; left: -300px; top: 60px; width: 600px; height: 160px; border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(205,166,108,0.16), rgba(112,58,71,0.10) 55%, rgba(0,0,0,0));
+  }
+  .halo {
+    position: absolute; left: -300px; top: -320px; width: 600px; height: 600px; border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(74,156,130,0.13), rgba(74,156,130,0));
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="rules"></div>
+  <div class="spine"></div>
+  <div class="stud"></div>
+
+  <div class="content">
+    <div class="identity">
+      <div class="app-icon"><img src="../../branding/Arkiv-AppIcon-512.png" alt=""></div>
+      <div class="names">
+        <h1 class="wordmark">Arkiv</h1>
+        <span class="beta"><span class="dot"></span>Public Beta 1</span>
+      </div>
+    </div>
+    <div class="brass-rule"></div>
+    <p class="tagline">Archives, reimagined for Mac.</p>
+    <div class="pills">
+      <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5"/><path d="M16 7l5 5-5 5"/><path d="M13.5 4.5l-3 15"/></svg>Native Swift &amp; AppKit</span>
+      <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9"/><path d="M10 13h4"/></svg>ZIP · 7z · RAR · TAR · ZSTD</span>
+      <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.4-7.5 9.5-4.3-1.1-7.5-4.9-7.5-9.5V6z"/><path d="M8.8 12.2l2.3 2.3 4.4-4.6"/></svg>No Telemetry · GPL-3.0</span>
+    </div>
+    <div class="cta-row">
+      <span class="cta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v11"/><path d="M7.2 10l4.8 4.8 4.8-4.8"/><path d="M4 15.5v2.8A2.2 2.2 0 0 0 6.2 20.5h11.6a2.2 2.2 0 0 0 2.2-2.2v-2.8"/></svg>Download for macOS</span>
+      <div class="cta-meta">
+        <span class="sub">macOS 13+ · Universal · Free</span>
+        <span class="url"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg>github.com/ish4ra/Arkiv</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="cluster" id="cluster"><div class="halo"></div><div class="floor"></div></div>
+</div>
+<script src="poster.js"></script>
+<script>
+  // Seal Dark icons, back to front: name, centre offset from the cluster origin, size.
+  const DOCS = [
+    ['GZIP', 0, -150, 110], ['TAR', -102, -100, 124], ['ZSTD', 102, -100, 124],
+    ['7z', -150, 18, 158], ['RAR', 150, 18, 158], ['ZIP', 0, 42, 212],
+  ];
+  const cluster = document.getElementById('cluster');
+  const W = parseFloat(getComputedStyle(document.querySelector('.stage')).getPropertyValue('--W'));
+  cluster.style.left = Math.round((W + 1000) / 2 - 15) + 'px';  // centred in the space right of the text
+  for (const [name, x, y, s] of DOCS) {
+    const el = document.createElement('div');
+    el.className = 'doc';
+    Object.assign(el.style, { left: (x - s / 2) + 'px', top: (y - s / 2) + 'px', width: s + 'px', height: s + 'px' });
+    el.innerHTML = `<img alt="" src="../../Resources/DocumentIcons/Arkiv-${name}.iconset/icon_256x256.png">`;
+    cluster.appendChild(el);
+  }
+</script>
+</body>
+</html>

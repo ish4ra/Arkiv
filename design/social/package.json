@@ -1,0 +1,13 @@
+{
+  "name": "arkiv-social-posters",
+  "private": true,
+  "description": "Design-time renderer for the Arkiv social launch posters. Never shipped in or required by the app build.",
+  "type": "module",
+  "engines": { "node": ">=22.0.0" },
+  "scripts": {
+    "render": "node render-posters.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}
