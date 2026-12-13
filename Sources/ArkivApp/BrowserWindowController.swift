@@ -239,6 +239,7 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate,
         welcome.onCreate = { [weak self] in self?.onCreate?() }
         welcome.onOpenURLs = { [weak self] urls in self?.openDropped(urls) }
         welcome.onAppearance = { [weak self] in self?.onShowSettings?(.appearance) }
+        welcome.onSettings = { [weak self] in self?.onShowSettings?(nil) }
 
         spinner.style = .spinning; spinner.controlSize = .small; spinner.isDisplayedWhenStopped = false
         cancelButton.target = self; cancelButton.action = #selector(cancel(_:)); cancelButton.isHidden = true

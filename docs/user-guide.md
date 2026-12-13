@@ -7,8 +7,9 @@ The everyday guide. What each format supports is summarised in the
 ## Browse, open and extract
 
 A new Arkiv window shows the **welcome** canvas: **Open Archive…** (⌘O),
-**Create Archive…** (⇧⌘N), your recent archives (click one to open it) and an
-**Appearance…** shortcut. Drop archives anywhere on it to open them.
+**Create Archive…** (⇧⌘N), your recent archives (click one to open it), a gear
+button in the top-right corner that opens Settings (⌘,) and an **Appearance…**
+shortcut. Drop archives anywhere on it to open them.
 
 Open an archive with **File → Open Archive…** (⌘O), from **File → Open Recent**
 or the welcome window, by dropping it on the welcome window, by

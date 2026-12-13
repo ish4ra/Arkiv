@@ -43,7 +43,9 @@ the catalogue.
 * Finder Services, Quick Look and drag and drop.
 * **Settings → General → Support Arkiv.** The GitHub Sponsors, Patreon and
   Ko-fi buttons only hand the link to your default web browser when you click
-  one. Arkiv makes no request itself, and nothing is opened automatically.
+  one. Arkiv makes no request itself, and nothing is opened automatically. The
+  platform badges beside them are drawn by the app; no logo or image is
+  fetched.
 
 ## What stays on your Mac
 

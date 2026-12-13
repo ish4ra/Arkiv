@@ -24,8 +24,13 @@ enum SettingsForm {
         return field
     }
 
+    /// Space between an optional leading badge and the row's title.
+    static let leadingSpacing: CGFloat = 10
+
     /// One labelled row: title (and optional detail) leading, control trailing.
-    static func row(_ title: String, detail: String? = nil, control: NSView?, detailLabel: NSTextField? = nil) -> NSView {
+    /// An optional `leading` view (a small badge no taller than the text)
+    /// sits before the title, vertically centred; it never adds height.
+    static func row(_ title: String, detail: String? = nil, control: NSView?, detailLabel: NSTextField? = nil, leading: NSView? = nil) -> NSView {
         let row = NSView()
         row.translatesAutoresizingMaskIntoConstraints = false
         let titleLabel = NSTextField(labelWithString: title)
@@ -33,15 +38,27 @@ enum SettingsForm {
         let texts = NSStackView(views: [titleLabel])
         texts.orientation = .vertical; texts.alignment = .leading; texts.spacing = 2
         let controlWidth = control.map { max($0.fittingSize.width, $0.intrinsicContentSize.width) } ?? 0
-        let textWidth = cardWidth - 2 * rowInset - (control == nil ? 0 : controlWidth + 16)
+        let leadingWidth = leading.map { $0.intrinsicContentSize.width + leadingSpacing } ?? 0
+        let textWidth = cardWidth - 2 * rowInset - leadingWidth - (control == nil ? 0 : controlWidth + 16)
         if let detail = detailLabel ?? detail.map({ note($0) }) {
             detail.preferredMaxLayoutWidth = max(160, textWidth)
             texts.addArrangedSubview(detail)
         }
         texts.translatesAutoresizingMaskIntoConstraints = false
         row.addSubview(texts)
-        var constraints = [
-            texts.leadingAnchor.constraint(equalTo: row.leadingAnchor, constant: rowInset),
+        var constraints: [NSLayoutConstraint] = []
+        if let leading {
+            leading.translatesAutoresizingMaskIntoConstraints = false
+            row.addSubview(leading)
+            constraints += [
+                leading.leadingAnchor.constraint(equalTo: row.leadingAnchor, constant: rowInset),
+                leading.centerYAnchor.constraint(equalTo: row.centerYAnchor),
+                texts.leadingAnchor.constraint(equalTo: leading.trailingAnchor, constant: leadingSpacing),
+            ]
+        } else {
+            constraints.append(texts.leadingAnchor.constraint(equalTo: row.leadingAnchor, constant: rowInset))
+        }
+        constraints += [
             texts.topAnchor.constraint(greaterThanOrEqualTo: row.topAnchor, constant: 9),
             texts.centerYAnchor.constraint(equalTo: row.centerYAnchor),
             row.heightAnchor.constraint(greaterThanOrEqualToConstant: 40),
