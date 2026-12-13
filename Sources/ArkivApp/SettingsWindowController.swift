@@ -70,13 +70,25 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTa
     // General
     let finderStatus = NSTextField(labelWithString: "")
     let recentSummary = NSTextField(labelWithString: "")
-    /// One button per `SupportLinks.platforms` entry, in the same order.
-    private(set) lazy var supportButtons: [NSButton] = SupportLinks.platforms.enumerated().map { index, platform in
-        let control = self.button(platform.buttonTitle, #selector(self.openSupportLink(_:)))
-        control.tag = index
-        control.toolTip = platform.url.absoluteString
-        return control
-    }
+    /// One button per `SupportLinks.platforms` entry, in the same order. They
+    /// share one width and carry a small ↗ cue: each opens a web page.
+    private(set) lazy var supportButtons: [NSButton] = {
+        let buttons = SupportLinks.platforms.enumerated().map { index, platform -> NSButton in
+            let control = self.button(platform.buttonTitle, #selector(self.openSupportLink(_:)))
+            control.tag = index
+            control.image = ArkivStyle.symbol("arrow.up.right", "", pointSize: 9, weight: .semibold)
+            control.imagePosition = .imageTrailing
+            control.imageHugsTitle = true
+            control.toolTip = platform.url.absoluteString
+            control.setAccessibilityHelp("Opens \(platform.name) in your web browser.")
+            return control
+        }
+        let width = ceil(buttons.map(\.fittingSize.width).max() ?? 0)
+        buttons.forEach { $0.widthAnchor.constraint(equalToConstant: width).isActive = true }
+        return buttons
+    }()
+    /// The platform badge leading each support row, in the same order.
+    private(set) lazy var supportBadges: [SupportPlatformBadge] = SupportLinks.platforms.map { SupportPlatformBadge(mark: $0.mark) }
     /// Opens a support link in the default browser; replaced in tests.
     var openURL: (URL) -> Void = { _ = NSWorkspace.shared.open($0) }
     // Appearance
@@ -264,7 +276,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTa
         ], footnote: "Clears File → Open Recent and the list in the welcome window. Archives on disk are not changed.")
         let support = SettingsForm.section("Support Arkiv", supportButtons.enumerated().map { index, button in
             let platform = SupportLinks.platforms[index]
-            return SettingsForm.row(platform.name, detail: platform.detail, control: button)
+            return SettingsForm.row(platform.name, detail: platform.detail, control: button, leading: supportBadges[index])
         }, footnote: SupportLinks.footnote)
         return SettingsForm.scrollingPane([finder, history, support])
     }

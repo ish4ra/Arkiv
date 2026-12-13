@@ -80,6 +80,22 @@ final class RedesignTests: XCTestCase {
         XCTAssertEqual(created, 1)
         XCTAssertEqual(appearance, [.appearance])
 
+        // Icon-only Settings button in the top-right corner.
+        let settings = welcome.settingsButton
+        XCTAssertEqual(settings.title, "", "Settings is icon only")
+        XCTAssertNotNil(settings.image)
+        XCTAssertEqual(settings.imagePosition, .imageOnly)
+        XCTAssertEqual(settings.accessibilityLabel(), "Settings")
+        XCTAssertEqual(settings.toolTip, "Settings… (⌘,)")
+        XCTAssertFalse(settings.isHiddenOrHasHiddenAncestor)
+        var standalone = 0
+        let detached = WelcomeView()
+        detached.onSettings = { standalone += 1 }
+        detached.settingsButton.performClick(nil)
+        XCTAssertEqual(standalone, 1, "The button triggers onSettings")
+        settings.performClick(nil)
+        XCTAssertEqual(appearance, [.appearance, nil], "Opens Settings at its last pane")
+
         // Drop to open: regular files only.
         let pasteboard = NSPasteboard(name: NSPasteboard.Name("Arkiv.Redesign.\(UUID().uuidString)"))
         pasteboard.clearContents()
@@ -99,6 +115,11 @@ final class RedesignTests: XCTestCase {
                 XCTAssertFalse(open.intersects(list), "Actions and recents never overlap at \(size)")
                 XCTAssertEqual(open.width, create.width, accuracy: 0.5, "Primary actions share one width")
                 XCTAssertGreaterThanOrEqual(open.width, welcome.openButton.intrinsicContentSize.width - 0.5, "Open is not clipped")
+                let gear = frame(welcome.settingsButton, in: window)
+                XCTAssertTrue(bounds.contains(gear), "Settings \(gear) inside \(bounds) at \(size)")
+                XCTAssertEqual(bounds.maxX - gear.maxX, 14, accuracy: 0.5, "Settings sits in the trailing corner at \(size)")
+                XCTAssertEqual(bounds.maxY - gear.midY, WelcomeView.titlebarCenterline, accuracy: 0.5, "Settings is centred on the traffic-light line at \(size)")
+                for rect in [open, create, list] { XCTAssertFalse(gear.intersects(rect), "Settings never overlaps the columns at \(size)") }
             }
         }
 
@@ -106,6 +127,11 @@ final class RedesignTests: XCTestCase {
         defer { empty.close() }
         XCTAssertFalse(empty.welcome.dropZone.isHidden)
         XCTAssertTrue(empty.welcome.recentButtons.isEmpty)
+        let emptyWindow = try XCTUnwrap(empty.window)
+        emptyWindow.setContentSize(NSSize(width: 640, height: 400))
+        emptyWindow.contentView?.layoutSubtreeIfNeeded()
+        XCTAssertFalse(frame(empty.welcome.settingsButton, in: emptyWindow).intersects(frame(empty.welcome.dropZone, in: emptyWindow)),
+                       "Settings never overlaps the drop zone at the minimum size")
     }
 
     // MARK: Archive browser

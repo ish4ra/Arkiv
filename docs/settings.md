@@ -1,7 +1,8 @@
 # Settings
 
 Open **Arkiv → Settings…** (Command-comma), **View → Appearance Settings…**,
-or **Appearance…** at the bottom of the welcome window. Settings is one
+the gear button in the top-right corner of the welcome window, or
+**Appearance…** at the bottom of the welcome window. Settings is one
 reusable native window with a sidebar: **General**, **Appearance**,
 **Document Icons** and **Updates**. The window has a fixed size, so switching
 sections never resizes or animates it. Closing it does not quit Arkiv;
@@ -26,10 +27,14 @@ from General to Appearance. Stored values are unchanged (see
   history (also shown in the welcome window). It never deletes archives and no
   separate history database exists.
 * **Support Arkiv** — optional donation links: **GitHub Sponsors**,
-  **Patreon** and **Ko-fi**. Each button opens the page in your default
-  browser only when clicked; Arkiv itself sends no request and donations
-  unlock nothing. The same platforms appear in the repository's **Sponsor**
-  button (`.github/FUNDING.yml`); links live in `SupportLinks.swift`.
+  **Patreon** and **Ko-fi**, each row led by a small platform badge (a rose
+  heart, a coral disc and bar, a sky-blue cup with a heart). The badges are
+  drawn by the app with vector paths (`SupportPlatformBadge.swift`): no image
+  is downloaded. The buttons share one width and carry a small ↗ cue. Each
+  button opens the page in your default browser only when clicked; Arkiv
+  itself sends no request and donations unlock nothing. The same platforms
+  appear in the repository's **Sponsor** button (`.github/FUNDING.yml`); links
+  live in `SupportLinks.swift`.
 
 ## Appearance
 

@@ -2,8 +2,9 @@ import AppKit
 import ArkivThemes
 
 /// The window before an archive is open: identity and the two primary
-/// actions on the left, recent archives (or a drop zone) on the right, and one
-/// quiet footer line. Static drawing only; nothing animates.
+/// actions on the left, recent archives (or a drop zone) on the right, a quiet
+/// icon-only Settings button on the traffic-light line, and one quiet footer
+/// line. Static drawing only; nothing animates.
 ///
 /// Recent archives come from NSDocumentController through RecentArchives;
 /// nothing here stores history of its own. Missing files are left out.
@@ -13,6 +14,7 @@ final class WelcomeView: ArkivCanvasView {
     var onCreate: (() -> Void)?
     var onOpenURLs: (([URL]) -> Void)?
     var onAppearance: (() -> Void)?
+    var onSettings: (() -> Void)?
     /// Supplies recent archives; call reloadRecents() after replacing it.
     var recentURLs: () -> [URL] = { [] }
     var documentIcons: DocumentIconProvider = .shared
@@ -21,6 +23,12 @@ final class WelcomeView: ArkivCanvasView {
     let openButton = NSButton(title: "Open Archive…", target: nil, action: nil)
     let createButton = NSButton(title: "Create Archive…", target: nil, action: nil)
     let appearanceButton = NSButton(title: "Appearance…", target: nil, action: nil)
+    /// Icon only, top-right, centred on the title bar's traffic-light line.
+    let settingsButton = NSButton(title: "", target: nil, action: nil)
+    /// Distance from the top of the window to the traffic-light centre line
+    /// (transparent title bar with the empty unified toolbar).
+    static let titlebarCenterline: CGFloat = 26
+    static let settingsButtonSide: CGFloat = 28
     let recentHeading = NSTextField(labelWithString: "Recent Archives")
     private(set) var recentButtons: [NSButton] = []
     private let recentStack = NSStackView()
@@ -108,6 +116,18 @@ final class WelcomeView: ArkivCanvasView {
         footer.translatesAutoresizingMaskIntoConstraints = false
         addSubview(footer)
 
+        settingsButton.target = self; settingsButton.action = #selector(settings(_:))
+        settingsButton.image = ArkivStyle.symbol("gearshape", "Settings", pointSize: 15)
+        settingsButton.imagePosition = .imageOnly
+        settingsButton.imageScaling = .scaleNone
+        settingsButton.bezelStyle = .recessed
+        settingsButton.showsBorderOnlyWhileMouseInside = true
+        settingsButton.contentTintColor = .secondaryLabelColor
+        settingsButton.toolTip = "Settings… (⌘,)"
+        settingsButton.setAccessibilityLabel("Settings")
+        settingsButton.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(settingsButton)
+
         NSLayoutConstraint.activate([
             columns.centerXAnchor.constraint(equalTo: centerXAnchor),
             columns.centerYAnchor.constraint(equalTo: centerYAnchor, constant: -16),
@@ -118,6 +138,13 @@ final class WelcomeView: ArkivCanvasView {
             footer.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -ArkivStyle.gutter),
             footer.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -12),
             footer.topAnchor.constraint(greaterThanOrEqualTo: columns.bottomAnchor, constant: 12),
+            // Mirrors the traffic lights on the leading side.
+            settingsButton.widthAnchor.constraint(equalToConstant: Self.settingsButtonSide),
+            settingsButton.heightAnchor.constraint(equalToConstant: Self.settingsButtonSide),
+            settingsButton.centerYAnchor.constraint(equalTo: topAnchor, constant: Self.titlebarCenterline),
+            settingsButton.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -14),
+            // Never over the recents column, even at the minimum window size.
+            columns.topAnchor.constraint(greaterThanOrEqualTo: settingsButton.bottomAnchor, constant: 6),
         ])
     }
 
@@ -172,6 +199,7 @@ final class WelcomeView: ArkivCanvasView {
     @objc func open(_ sender: Any?) { onOpen?() }
     @objc func create(_ sender: Any?) { onCreate?() }
     @objc func appearance(_ sender: Any?) { onAppearance?() }
+    @objc func settings(_ sender: Any?) { onSettings?() }
     @objc private func openRecent(_ sender: NSButton) {
         guard let path = sender.identifier?.rawValue else { return }
         onOpenURLs?([URL(fileURLWithPath: path)])
