@@ -12,9 +12,9 @@ Browse an archive like a folder, take only what you need, and create, verify and
 
 <br>
 
-<a href="https://github.com/ish4ra/Arkiv/releases/tag/dev-36401"><img src="docs/media/download-universal.svg" height="54" alt="Download for macOS — Universal DMG (Apple Silicon &amp; Intel)"></a>
+<a href="https://github.com/ish4ra/Arkiv/releases/download/dev-37101/Arkiv-universal.dmg"><img src="docs/media/download-universal.svg" height="54" alt="Download for macOS — Universal DMG (Apple Silicon &amp; Intel)"></a>
 &nbsp;
-<a href="https://github.com/ish4ra/Arkiv/releases/tag/dev-36401"><img src="docs/media/download-arm64.svg" height="54" alt="Download for Apple Silicon — arm64 DMG (M1 / M2 / M3 / M4)"></a>
+<a href="https://github.com/ish4ra/Arkiv/releases/download/dev-37101/Arkiv-arm64.dmg"><img src="docs/media/download-arm64.svg" height="54" alt="Download for Apple Silicon — arm64 DMG (M1 / M2 / M3 / M4)"></a>
 
 <br>
 
@@ -174,23 +174,28 @@ A format is listed only once automated fixture tests pass. Recognising an extens
 
 ## Download and install
 
-<p align="center"><a href="https://github.com/ish4ra/Arkiv/releases/tag/dev-35301"><b>Download Arkiv Public Beta 1 (build 35301)</b></a> &nbsp;·&nbsp; Universal &nbsp;·&nbsp; macOS 13 or later<br><sub><a href="https://github.com/ish4ra/Arkiv/releases?q=Arkiv+Development&amp;expanded=true">All Arkiv application builds, newest first</a> (excludes document icon theme packs)</sub></p>
+<p align="center">
+<a href="https://github.com/ish4ra/Arkiv/releases/download/dev-37101/Arkiv-universal.dmg"><img src="docs/media/download-universal.svg" height="52" alt="Download for macOS — Universal DMG (Apple Silicon &amp; Intel)"></a>
+&nbsp;
+<a href="https://github.com/ish4ra/Arkiv/releases/download/dev-37101/Arkiv-arm64.dmg"><img src="docs/media/download-arm64.svg" height="52" alt="Download for Apple Silicon — arm64 DMG (M1 / M2 / M3 / M4)"></a>
+<br><sub><a href="https://github.com/ish4ra/Arkiv/releases/tag/dev-37101">Release notes &amp; SHA-256 checksums (build 37101)</a> &nbsp;·&nbsp; <a href="https://github.com/ish4ra/Arkiv/releases?q=Arkiv+Development&amp;expanded=true">All Arkiv application builds, newest first</a> (excludes document icon theme packs)</sub>
+</p>
 
-There is no stable release yet. **Universal** builds run on both Apple Silicon and Intel Macs; **arm64** builds run on Apple Silicon only.
+There is no stable release yet. **Universal** builds run natively on both Apple Silicon and Intel Macs; **arm64** builds are smaller and run on Apple Silicon (M1–M4) only.
 
-| Option | Best for | Where |
+| Option | Best for | Direct download |
 | --- | --- | --- |
-| **Public beta** (Universal) | The quickest first install, on any supported Mac; no GitHub account needed | [**Arkiv Public Beta 1 (build 35301)**](https://github.com/ish4ra/Arkiv/releases/tag/dev-35301): download `Arkiv-universal.zip` |
-| **Newer development builds** (Universal) | Trying changes made after the beta | [Arkiv application builds](https://github.com/ish4ra/Arkiv/releases?q=Arkiv+Development&expanded=true): open the newest **Arkiv Development _build_** and download `Arkiv-universal.zip` |
-| **Development DMG** (arm64 or Universal) | A smaller Apple Silicon–only build, or a disk image | [macOS foundation runs on `main`](https://github.com/ish4ra/Arkiv/actions/workflows/macos.yml?query=branch%3Amain+is%3Asuccess) → **Artifacts** (sign in to GitHub): `Arkiv-arm64-development-dmg` or `Arkiv-universal-development-dmg`, each with a SHA-256 checksum |
+| **Universal DMG** (Apple Silicon & Intel) | Recommended one-click installer for any supported Mac; no GitHub account needed | [**`Arkiv-universal.dmg`**](https://github.com/ish4ra/Arkiv/releases/download/dev-37101/Arkiv-universal.dmg) |
+| **Apple Silicon DMG** (`arm64`) | Smaller native installer for M1 / M2 / M3 / M4 Macs only | [**`Arkiv-arm64.dmg`**](https://github.com/ish4ra/Arkiv/releases/download/dev-37101/Arkiv-arm64.dmg) |
+| **Universal ZIP** | Prefer unzipping directly instead of mounting a DMG | [**`Arkiv-universal.zip`**](https://github.com/ish4ra/Arkiv/releases/download/dev-37101/Arkiv-universal.zip) |
 | **In-app updates** | Staying current after the first install | **Arkiv → Check for Updates…** |
 
-The full Releases page also lists document icon theme packs (`document-icon-themes-v*`). Those are not Arkiv builds and cannot be installed as an app: choose a release named **Arkiv Development** (tag `dev-<build>`), or use the link above, which lists only application builds. GitHub's generic “latest release” link is not used because every Arkiv build is a prerelease. How these links are kept current: [download links](docs/release.md#download-links).
+The full Releases page also lists document icon theme packs (`document-icon-themes-v*`). Those are not Arkiv builds and cannot be installed as an app: choose a release named **Arkiv Development** (tag `dev-<build>`), or use the links above. GitHub's generic “latest release” link is not used because every Arkiv build is a prerelease. How these links are kept current: [download links](docs/release.md#download-links).
 
 **First installation**
 
-1. Optionally check the download: the release page shows a SHA-256 digest next to each file; compare it with `shasum -a 256 Arkiv-universal.zip`. For an Actions artifact, unzip GitHub's wrapper first, then run `shasum -a 256 -c Arkiv-*-development.dmg.sha256`. Then unzip the download.
-2. Drag **Arkiv.app** to **Applications** and open it from there.
+1. Optionally check the download: the [release page](https://github.com/ish4ra/Arkiv/releases/tag/dev-37101) shows a SHA-256 digest next to each file; compare it with `shasum -a 256 ~/Downloads/Arkiv-universal.dmg` (or `Arkiv-arm64.dmg` / `Arkiv-universal.zip`).
+2. Open the `.dmg` (or unzip the `.zip`) and drag **Arkiv.app** to **Applications**, then open it from there.
 3. These builds are ad-hoc signed, not Developer ID signed, and **not notarized**, so macOS may say it could not verify Arkiv. If you trust this repository, try to open Arkiv once, then choose **System Settings → Privacy & Security → Open Anyway**. Do not disable Gatekeeper globally. See [signing, notarization and Gatekeeper](docs/release.md#signing-notarization-and-gatekeeper).
 
 **Updates:** after that, **Check for Updates…** downloads the newest `Arkiv-universal.zip` and installs it only after Sparkle verifies its EdDSA signature against the key built into Arkiv, and only with your confirmation. This proves an update came from this project; it is not Apple notarization. See [development updates](docs/updates.md).
