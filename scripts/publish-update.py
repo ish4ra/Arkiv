@@ -4,7 +4,18 @@ import os
 import json
 import hashlib
 import time
-from update_channel import FEED, FeedBranch, feed_state, require_newer, publish_transaction, legacy_needs_migration, migrate_if_needed
+from update_channel import (
+    FEED,
+    FeedBranch,
+    build_release_notes,
+    feed_state,
+    legacy_needs_migration,
+    migrate_if_needed,
+    publish_transaction,
+    require_newer,
+    sha256_file,
+    stage_release_dmgs,
+)
 from pathlib import Path
 import plistlib
 import subprocess
@@ -112,13 +123,17 @@ def verify_public(url, expected, destination):
 
 tag = 'dev-' + version
 payload_url = f'https://github.com/{repo}/releases/download/{tag}/Arkiv-universal.zip'
+staged_dmgs, release_digests = stage_release_dmgs(Path('build'))
+release_digests[archive.name] = sha256_file(archive)
+release_notes = build_release_notes(version, os.environ['GITHUB_SHA'], release_digests, repo=repo)
 
 
 def create_payload():
     # No --clobber: an existing immutable release is an error, never overwritten.
-    run(['gh', 'release', 'create', tag, str(archive), str(feed), '--repo', repo,
+    assets = [str(dmg) for dmg in staged_dmgs] + [str(archive), str(feed)]
+    run(['gh', 'release', 'create', tag, *assets, '--repo', repo,
          '--target', os.environ['GITHUB_SHA'], '--prerelease', '--title', 'Arkiv Development ' + version,
-         '--notes', 'Development/testing build. Universal Intel + Apple Silicon. Ad-hoc signed, not notarized. Sparkle EdDSA-signed update.'])
+         '--notes', release_notes])
 
 
 def verify_payload():

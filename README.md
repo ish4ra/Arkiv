@@ -10,17 +10,25 @@
 **Arkiv is a native macOS archive manager with the depth of 7-Zip and WinRAR, designed properly for the Mac.**<br>
 Browse an archive like a folder, take only what you need, and create, verify and edit archives — in a small Swift and AppKit app.
 
-[**Download**](#download-and-install) &nbsp;·&nbsp; [**User guide**](docs/user-guide.md) &nbsp;·&nbsp; [**Formats**](#supported-formats) &nbsp;·&nbsp; [**Roadmap**](#roadmap) &nbsp;·&nbsp; [**Report an issue**](https://github.com/ish4ra/Arkiv/issues/new/choose)
+<br>
+
+<a href="https://github.com/ish4ra/Arkiv/releases/tag/dev-36401"><img src="docs/media/download-universal.svg" height="54" alt="Download for macOS — Universal DMG (Apple Silicon &amp; Intel)"></a>
+&nbsp;
+<a href="https://github.com/ish4ra/Arkiv/releases/tag/dev-36401"><img src="docs/media/download-arm64.svg" height="54" alt="Download for Apple Silicon — arm64 DMG (M1 / M2 / M3 / M4)"></a>
+
+<br>
+
+[**Download &amp; Install**](#download-and-install) &nbsp;·&nbsp; [**User guide**](docs/user-guide.md) &nbsp;·&nbsp; [**Formats**](#supported-formats) &nbsp;·&nbsp; [**Roadmap**](#roadmap) &nbsp;·&nbsp; [**Report an issue**](https://github.com/ish4ra/Arkiv/issues/new/choose)
 
 [![macOS CI](https://github.com/ish4ra/Arkiv/actions/workflows/macos.yml/badge.svg?branch=main)](https://github.com/ish4ra/Arkiv/actions/workflows/macos.yml?query=branch%3Amain)
 [![Document icon themes](https://github.com/ish4ra/Arkiv/actions/workflows/document-icon-themes.yml/badge.svg?branch=main)](https://github.com/ish4ra/Arkiv/actions/workflows/document-icon-themes.yml?query=branch%3Amain)
 
-<sub>macOS 13 or later &nbsp;·&nbsp; Apple Silicon and Intel &nbsp;·&nbsp; Development builds</sub>
+<sub>macOS 13 or later &nbsp;·&nbsp; Apple Silicon and Intel &nbsp;·&nbsp; Public Beta 1 &nbsp;·&nbsp; Free &amp; GPL-3.0</sub>
 
 </div>
 
 > [!NOTE]
-> **Arkiv is in active early development.** Development builds are ad-hoc signed and **not notarized**, and there is no stable release yet. Several workflows still await validation on a real Mac; see the [feature matrix](docs/feature-matrix.md).
+> **Arkiv is in Public Beta 1.** Builds are ad-hoc signed and **not notarized**, and there is no stable release yet. Core workflows were checked on an Apple Silicon Mac, while several interactive checks remain open; see the [feature matrix](docs/feature-matrix.md).
 
 ## Why Arkiv
 
