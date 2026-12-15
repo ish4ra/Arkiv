@@ -99,5 +99,43 @@ class ChannelTests(unittest.TestCase):
             git('remote', 'add', 'origin', str(root))
             with self.assertRaises(ValueError): self.api['FeedBranch'](root).read()
 
+    def test_stage_release_dmgs_verifies_checksums_and_stages_clean_names(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            for arch, data in (('universal', b'universal-dmg-bytes'), ('arm64', b'arm64-dmg-bytes')):
+                dmg = root / f'Arkiv-{arch}-development.dmg'
+                dmg.write_bytes(data)
+                digest = self.api['sha256_file'](dmg)
+                (root / f'Arkiv-{arch}-development.dmg.sha256').write_text(f'{digest}  {dmg.name}\n', encoding='utf-8')
+            staged, digests = self.api['stage_release_dmgs'](root)
+            self.assertEqual([path.name for path in staged], ['Arkiv-universal.dmg', 'Arkiv-arm64.dmg'])
+            self.assertEqual((root / 'Arkiv-universal.dmg').read_bytes(), b'universal-dmg-bytes')
+            self.assertEqual((root / 'Arkiv-arm64.dmg').read_bytes(), b'arm64-dmg-bytes')
+            notes = self.api['build_release_notes']('36501', 'abcdef1234567890', digests)
+            self.assertIn('Arkiv-universal.dmg', notes)
+            self.assertIn('Arkiv-arm64.dmg', notes)
+            self.assertIn(digests['Arkiv-universal.dmg'], notes)
+            self.assertIn('Open Anyway', notes)
+            self.assertIn('GPL-3.0-or-later', notes)
+
+    def test_stage_release_dmgs_fallback_and_rejects_partial_or_tampered(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            self.assertEqual(self.api['stage_release_dmgs'](root), ([], {}))
+            notes = self.api['build_release_notes']('36501', 'abcdef1234567890', {'Arkiv-universal.zip': 'a' * 64})
+            self.assertIn('Arkiv-universal.zip', notes)
+            self.assertNotIn('Arkiv-universal.dmg', notes)
+            (root / 'Arkiv-universal-development.dmg').write_bytes(b'only-one')
+            with self.assertRaises(ValueError):
+                self.api['stage_release_dmgs'](root)
+            for arch, data in (('universal', b'ok'), ('arm64', b'ok')):
+                dmg = root / f'Arkiv-{arch}-development.dmg'
+                dmg.write_bytes(data)
+                digest = self.api['sha256_file'](dmg)
+                (root / f'Arkiv-{arch}-development.dmg.sha256').write_text(f'{digest}  {dmg.name}\n', encoding='utf-8')
+            (root / 'Arkiv-arm64-development.dmg').write_bytes(b'tampered')
+            with self.assertRaises(ValueError):
+                self.api['stage_release_dmgs'](root)
+
 
 if __name__ == '__main__': unittest.main()

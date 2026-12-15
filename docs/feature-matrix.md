@@ -2,7 +2,7 @@
 
 | Capability | State |
 | --- | --- |
-| Native archive browser | Implemented: AppKit table, resize/sort columns, persistent header-menu column visibility/widths (Name mandatory), multi-selection, search, folder/back/forward/up navigation, multiple windows. Redesigned (in review): unified customizable toolbar with Add menu and native search, archive subtitle, clickable path bar with status and progress, accent selection, density; [design](ui-redesign.md) |
+| Native archive browser | Implemented: AppKit table, resize/sort columns, persistent header-menu column visibility/widths (Name mandatory), multi-selection, search, folder/back/forward/up navigation, multiple windows. Redesigned (published in Public Beta 1; full real-Mac acceptance open): unified customizable toolbar with Add menu and native search, archive subtitle, clickable path bar with status and progress, accent selection, density; [design](ui-redesign.md) |
 | Selective/all extraction | Implemented: new destination folder, bounded streaming, cancellation, progress and cleanup |
 | Extraction safety | Automated hostile-path/link/overwrite/CRC/limit regression suite |
 | macOS application validation | Native compilation, tests, arm64 app/icon packaging and signature verification passed macOS CI; interactive validation outstanding |
@@ -37,9 +37,9 @@
 | Icon / document icons | Original procedural app icon generated and packaged in macOS CI, visual validation pending; Seal Dark document icons bundled ([details](document-icons.md)) |
 | Advanced columns | Packed Size, Ratio, Modified, Method, Encrypted, stored CRC32 and Attributes implemented; unknown evidence stays blank |
 | Open Recent | Native AppKit recent-document storage and File menu; successful normal archives only; nested/private temporary archives excluded |
-| Settings | Redesigned (in review): sidebar window with General (Finder status and setup, clear recents), Appearance, Document Icons and Updates (Sparkle); fixed size; every earlier preference preserved under its existing key; see [Settings](settings.md) |
-| Appearance customization | Redesigned (in review): System/Light/Dark (default Dark), accent (Arkiv Wine default, Jade, Brass, Graphite, System), Compact/Standard/Comfortable density, alternating rows, native toolbar customization, live preview and Restore Defaults; applies to every open window; [details](settings.md#appearance), [design](ui-redesign.md) |
-| Welcome window | Redesigned (in review): identity, Open/Create, recent archives or a drop zone, drop-to-open, shortcuts and an Appearance shortcut; [design](ui-redesign.md) |
+| Settings | Redesigned (published in Public Beta 1): sidebar window with General (Finder status and setup, clear recents, Support Arkiv), Appearance, Document Icons and Updates (Sparkle); fixed size; every earlier preference preserved under its existing key; see [Settings](settings.md) |
+| Appearance customization | Redesigned (published in Public Beta 1): System/Light/Dark (default Dark), accent (Arkiv Wine default, Jade, Brass, Graphite, System), Compact/Standard/Comfortable density, alternating rows, native toolbar customization, live preview and Restore Defaults; applies to every open window; [details](settings.md#appearance), [design](ui-redesign.md) |
+| Welcome window | Redesigned (published in Public Beta 1): identity, Open/Create, recent archives or a drop zone, drop-to-open, shortcuts and a Settings shortcut; [design](ui-redesign.md) |
 | Finder / Quick Look theme switching | Not shipped. Finder and Get Info keep bundled Seal Dark; a Quick Look thumbnail extension is a CI-only prototype; [feasibility report](quicklook-thumbnail-feasibility.md) |
 
 See `archive-formats.md` for the narrower per-format evidence. This is an early development foundation, not a production-ready archive manager or completion of Priority A.

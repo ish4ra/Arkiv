@@ -24,7 +24,7 @@ The ZIP alternatives contain the same app; unzip the outer Actions wrapper, then
 
 Application builds are published as GitHub prereleases named
 **Arkiv Development _build_** with tag `dev-<build>` (assets
-`Arkiv-universal.zip` and `appcast.xml`). Document icon theme packs are
+`Arkiv-universal.dmg`, `Arkiv-arm64.dmg`, `Arkiv-universal.zip` and `appcast.xml`). Document icon theme packs are
 separate prereleases named **Arkiv document icon themes _N_** with tag
 `document-icon-themes-v<N>`; they are never Arkiv builds.
 
