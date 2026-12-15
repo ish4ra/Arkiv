@@ -1,6 +1,8 @@
 name: macOS foundation
 on:
   push:
+    branches:
+      - main
     paths-ignore:
       - 'README.md'
       - 'docs/**'
@@ -21,7 +23,7 @@ jobs:
           - runner: macos-15-intel
             architecture: universal
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 25
+    timeout-minutes: 45
     env:
       ARKIV_ARCH: ${{ matrix.architecture }}
       SPARKLE_PUBLIC_ED_KEY: ${{ vars.SPARKLE_PUBLIC_ED_KEY }}
