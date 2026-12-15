@@ -1,6 +1,10 @@
 name: macOS foundation
 on:
   push:
+    paths-ignore:
+      - 'README.md'
+      - 'docs/**'
+      - 'design/social/**'
   pull_request:
   workflow_dispatch:
 permissions:
@@ -236,6 +240,16 @@ jobs:
         if: steps.signing.outputs.configured == 'true'
         with:
           name: Arkiv-universal-development
+          path: build
+      - uses: actions/download-artifact@v6
+        if: steps.signing.outputs.configured == 'true'
+        with:
+          name: Arkiv-universal-development-dmg
+          path: build
+      - uses: actions/download-artifact@v6
+        if: steps.signing.outputs.configured == 'true'
+        with:
+          name: Arkiv-arm64-development-dmg
           path: build
       - name: Resolve pinned Sparkle tools and verify payload
         if: steps.signing.outputs.configured == 'true'
