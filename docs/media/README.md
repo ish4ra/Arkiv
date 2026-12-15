@@ -13,8 +13,8 @@ bundle, and nothing here is fetched from a third-party host.
 | `artwork/seal-dark/*-32@2x.png` (6) | 16,618 | Seal Dark 32 pt @2x tier, for the format table | `Resources/DocumentIcons/Arkiv-*.iconset/icon_32x32@2x.png` |
 | `artwork/<theme>/*-256.png` (7 × 3) | 680,783 | ZIP, 7z and TAR of Folio, Folio Dark, Strata, Seal Original, Original Aubergine, Seal Wine and Seal Noir | `archive/document-icon-concepts-v1` at `7e9b736`, `previews/<family>/<format>-256.png` |
 | `artwork/seal-dark-restored/*-256.png` (3) | 111,997 | ZIP, 7z and TAR of Restored Readability | `archive/document-icon-concepts-v2` at `8a1b92a`, its preserved `iconsets/…/icon_256x256.png` |
-| `download-universal.svg`, `download-arm64.svg` (2) | 3,222 | Branded brass and plum SVG download buttons for the README | Hand-authored SVG using the Seal Dark palette tokens below |
-| **Total** (45 files) | **1,808,368** | | |
+| `download-universal.svg`, `download-arm64.svg` (2) | 3,195 | Branded brass and graphite SVG download buttons for the README | Hand-authored SVG using the Arkiv palette tokens below |
+| **Total** (45 files) | **1,808,341** | | |
 
 **Artwork is copied byte for byte**: never resized, recompressed, recoloured or
 redrawn. [`collect-artwork.py`](../../design/readme/collect-artwork.py) reads it
