@@ -65,13 +65,21 @@ enum ArchivePasswordPrompt {
         if case ArchiveFailure.wrongPassword = error { return true }
         return false
     }
+    static func icon(
+        for archive: URL, parent: NSWindow?,
+        themeIcon: (String, CGFloat) -> NSImage? = { DocumentIconProvider.shared.icon(forFileName: $0, points: $1) },
+        finderIcon: (URL) -> NSImage = { FinderOperationWindow.finderIcon(for: $0) }
+    ) -> NSImage {
+        if parent == nil { return finderIcon(archive) }
+        return themeIcon(archive.lastPathComponent, 64) ?? finderIcon(archive)
+    }
     static func ask(archive: URL, retry: Bool, parent: NSWindow? = nil, completion: @escaping (String?) -> Void) {
         NSApp.activate(ignoringOtherApps: true)
         let alert = NSAlert()
         alert.messageText = retry ? "Wrong Password" : "Unlock archive"
         alert.informativeText = (retry ? "The password was incorrect or the encrypted archive is damaged. Try again.\n\n" : "") + archive.lastPathComponent + "\nYour password is not saved."
-        // The archive's own document icon says which archive is asking.
-        if let icon = DocumentIconProvider.shared.icon(forFileName: archive.lastPathComponent, points: 64) { alert.icon = icon }
+        // Finder-initiated prompts match Finder; in-app sheets follow the selected theme.
+        alert.icon = icon(for: archive, parent: parent)
         let fields = PasswordEntryView(confirm: false)
         fields.setFrameSize(NSSize(width: 320, height: 64))
         alert.accessoryView = fields

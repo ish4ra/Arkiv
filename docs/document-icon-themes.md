@@ -81,7 +81,8 @@ redesigned after build 30701:
 | Path bar (archive item) | **Implemented**, redrawn in place |
 | Archive Info | **Implemented** (64 pt), redrawn while the sheet is open |
 | Welcome window recent archives | **Implemented** |
-| Password prompt and Finder operation progress panel | **Implemented** (artwork of the archive being unlocked or processed) |
+| Password sheets attached to Arkiv windows | **Implemented** (artwork of the archive being unlocked) |
+| Finder-initiated password prompt and Finder operation progress panel (Extracting, Testing, Compressing) | **Not themed, by design.** They use the icon Finder shows for the archive so they match the file underneath them |
 | Settings → Appearance preview and Document Icons banner | **Implemented** |
 | Finder document icons (icon, list, column views, Get Info) | **Not changed.** Finder reads `CFBundleTypeIconFile` from the signed bundle; there is no supported way to point it elsewhere |
 | Quick Look thumbnails | **Prototype only, not shipped.** A sandboxed `QLThumbnailProvider` is built into a copy of the app on CI runners; see the [feasibility report](quicklook-thumbnail-feasibility.md) |

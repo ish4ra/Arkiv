@@ -1,4 +1,5 @@
 import AppKit
+import UniformTypeIdentifiers
 import ArkivThemes
 import ArkivCore
 import ArkivFinderIntegration
@@ -205,9 +206,9 @@ final class FinderOperationWindow: NSWindowController, NSWindowDelegate {
         let texts = NSStackView(views: [name, footer]); texts.orientation = .vertical
         texts.alignment = .leading; texts.spacing = 12
         footer.widthAnchor.constraint(equalTo: texts.widthAnchor).isActive = true
-        // The archive's document icon from the selected theme, when it has one.
-        let icon = NSImageView(image: DocumentIconProvider.shared.icon(forFileName: archive.lastPathComponent, points: 48)
-            ?? NSWorkspace.shared.icon(for: .archive))
+        // Finder's own icon for this archive, not the in-app Document Icon Theme,
+        // so this panel matches the file sitting underneath it in Finder.
+        let icon = NSImageView(image: Self.finderIcon(for: archive))
         icon.imageScaling = .scaleProportionallyUpOrDown
         icon.setAccessibilityElement(false)
         icon.widthAnchor.constraint(equalToConstant: 48).isActive = true
@@ -219,6 +220,23 @@ final class FinderOperationWindow: NSWindowController, NSWindowDelegate {
         window.contentView = content
     }
     required init?(coder: NSCoder) { fatalError("init(coder:) is unavailable") }
+
+    /// The icon Finder displays for `archive`. An existing file uses its real
+    /// Finder icon; an archive that is about to be created uses the icon for its
+    /// extension's content type, falling back to the generic archive type.
+    /// Never mutates the (shared) image; callers size it through `NSImageView`.
+    static func finderIcon(
+        for archive: URL,
+        fileExists: (String) -> Bool = { FileManager.default.fileExists(atPath: $0) },
+        iconForFile: (String) -> NSImage = { NSWorkspace.shared.icon(forFile: $0) },
+        iconForType: (UTType) -> NSImage = { NSWorkspace.shared.icon(for: $0) }
+    ) -> NSImage {
+        if fileExists(archive.path) { return iconForFile(archive.path) }
+        let ext = archive.pathExtension
+        if !ext.isEmpty, let type = UTType(filenameExtension: ext) { return iconForType(type) }
+        return iconForType(.archive)
+    }
+
     override func cancelOperation(_ sender: Any?) { cancelling = true; cancellation.cancel(); status.stringValue = "Cancelling…" }
     func showProgress(_ progress: ArchiveProgress) {
         guard running && !cancelling else { return }
