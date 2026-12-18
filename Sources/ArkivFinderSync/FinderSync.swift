@@ -11,7 +11,9 @@ final class ArkivFinderSync: FIFinderSync {
         transport: { url, app, completion in
             let configuration = NSWorkspace.OpenConfiguration()
             let command = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "command" }?.value
-            configuration.activates = ["open", "extractTo", "test", "addArchive", "password"].contains(command ?? "")
+            // Extract To is deliberately absent: the app presents only its chooser
+            // and floating progress panel, never the browser window.
+            configuration.activates = ["open", "test", "addArchive", "password"].contains(command ?? "")
             configuration.arguments = ["--finder-action"]
             configuration.addsToRecentItems = false
             NSWorkspace.shared.open([url], withApplicationAt: app, configuration: configuration) { application, error in
