@@ -109,7 +109,6 @@ final class FinderServiceProvider: NSObject {
     }
 
     private func start(_ request: FinderRequest, password: String? = nil, chosenDestination: URL? = nil) {
-        if Self.requiresDestinationSelection(request.action) { NSApp.activate(ignoringOtherApps: true) }
         var destination = chosenDestination
         if Self.requiresDestinationSelection(request.action) && destination == nil {
             let panel = NSOpenPanel()
@@ -117,12 +116,16 @@ final class FinderServiceProvider: NSObject {
             panel.canCreateDirectories = true; panel.allowsMultipleSelection = false
             panel.prompt = "Extract"
             panel.message = "Create a separate folder for \(request.archive.lastPathComponent). Existing items are never replaced."
+            // Activating the app would raise the browser window; float the chooser instead.
+            panel.level = .floating
+            panel.orderFrontRegardless()
             guard panel.runModal() == .OK, let url = panel.url else { isBusy = false; return }
             destination = url
         }
         let operation = FinderOperationWindow(archive: request.archive)
         self.operation = operation
         operation.showWindow(nil)
+        operation.window?.orderFrontRegardless()
         let token = operation.cancellation
         let parent = destination
         worker.async { [self] in
