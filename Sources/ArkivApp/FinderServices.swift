@@ -1,5 +1,4 @@
 import AppKit
-import UniformTypeIdentifiers
 import ArkivThemes
 import ArkivCore
 import ArkivFinderIntegration
@@ -224,20 +223,10 @@ final class FinderOperationWindow: NSWindowController, NSWindowDelegate {
     }
     required init?(coder: NSCoder) { fatalError("init(coder:) is unavailable") }
 
-    /// The icon Finder displays for `archive`. An existing file uses its real
-    /// Finder icon; an archive that is about to be created uses the icon for its
-    /// extension's content type, falling back to the generic archive type.
+    /// The icon Finder displays for `archive`; see `FinderArchiveIcon`.
     /// Never mutates the (shared) image; callers size it through `NSImageView`.
-    static func finderIcon(
-        for archive: URL,
-        fileExists: (String) -> Bool = { FileManager.default.fileExists(atPath: $0) },
-        iconForFile: (String) -> NSImage = { NSWorkspace.shared.icon(forFile: $0) },
-        iconForType: (UTType) -> NSImage = { NSWorkspace.shared.icon(for: $0) }
-    ) -> NSImage {
-        if fileExists(archive.path) { return iconForFile(archive.path) }
-        let ext = archive.pathExtension
-        if !ext.isEmpty, let type = UTType(filenameExtension: ext) { return iconForType(type) }
-        return iconForType(.archive)
+    static func finderIcon(for archive: URL, resolver: FinderArchiveIcon = .live) -> NSImage {
+        resolver.icon(for: archive)
     }
 
     override func cancelOperation(_ sender: Any?) { cancelling = true; cancellation.cancel(); status.stringValue = "Cancelling…" }

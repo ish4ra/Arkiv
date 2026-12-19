@@ -82,7 +82,7 @@ redesigned after build 30701:
 | Archive Info | **Implemented** (64 pt), redrawn while the sheet is open |
 | Welcome window recent archives | **Implemented** |
 | Password sheets attached to Arkiv windows | **Implemented** (artwork of the archive being unlocked) |
-| Finder-initiated password prompt and Finder operation progress panel (Extracting, Testing, Compressing) | **Not themed, by design.** They use the icon Finder shows for the archive so they match the file underneath them |
+| Finder-initiated password prompt and Finder operation progress panel (Extracting, Testing, Compressing) | **Not themed, by design.** They use the icon Finder shows for the archive so they match the file underneath them: a custom icon on the file, else Arkiv's bundled Seal Dark icon from `CFBundleDocumentTypes` when Launch Services reports Arkiv as the default app, else the system icon. `NSWorkspace.icon(forFile:)` is not used for the Arkiv case: from inside Arkiv it returns the system (Archive Utility) ZIP icon even while Finder draws Seal Dark |
 | Settings → Appearance preview and Document Icons banner | **Implemented** |
 | Finder document icons (icon, list, column views, Get Info) | **Not changed.** Finder reads `CFBundleTypeIconFile` from the signed bundle; there is no supported way to point it elsewhere |
 | Quick Look thumbnails | **Prototype only, not shipped.** A sandboxed `QLThumbnailProvider` is built into a copy of the app on CI runners; see the [feasibility report](quicklook-thumbnail-feasibility.md) |
