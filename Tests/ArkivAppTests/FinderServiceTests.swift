@@ -11,6 +11,68 @@ final class FinderServiceTests: XCTestCase {
         XCTAssertTrue(AppDelegate.shouldShowInitialBrowser(arguments: ["Arkiv"], handledRequest: false))
     }
 
+    func testFinderLaunchStartsOutsideTheDock() {
+        XCTAssertEqual(AppDelegate.launchActivationPolicy(arguments: ["Arkiv", "--finder-action"]), .accessory)
+        XCTAssertEqual(AppDelegate.launchActivationPolicy(arguments: ["Arkiv"]), .regular)
+        XCTAssertEqual(AppDelegate.launchActivationPolicy(arguments: ["Arkiv", "-NSDocumentRevisionsDebugMode", "YES"]), .regular)
+    }
+
+    func testOnlyAnIdleUnusedFinderSessionEnds() {
+        XCTAssertTrue(AppDelegate.shouldEndBackgroundSession(interactive: false, busy: false, visibleWindows: false))
+        XCTAssertFalse(AppDelegate.shouldEndBackgroundSession(interactive: true, busy: false, visibleWindows: false))
+        XCTAssertFalse(AppDelegate.shouldEndBackgroundSession(interactive: false, busy: true, visibleWindows: false))
+        XCTAssertFalse(AppDelegate.shouldEndBackgroundSession(interactive: false, busy: false, visibleWindows: true))
+    }
+
+    @MainActor
+    func testFinderSessionJoinsTheDockOnlyWhenOpenedInteractively() {
+        _ = NSApplication.shared
+        let before = Set(NSApp.windows.map(ObjectIdentifier.init))
+        let oldMenu = NSApp.mainMenu, oldWindowsMenu = NSApp.windowsMenu
+        defer {
+            NSApp.windows.filter { !before.contains(ObjectIdentifier($0)) }.forEach { $0.close() }
+            NSApp.mainMenu = oldMenu; NSApp.windowsMenu = oldWindowsMenu
+        }
+        var policies: [NSApplication.ActivationPolicy] = []
+        var terminations = 0
+        let presence = AppPresence(setActivationPolicy: { policies.append($0) }, terminate: { terminations += 1 })
+        let delegate = AppDelegate(updates: UpdateController(publicKey: { nil }, makeDriver: { fatalError("Keyless build") }),
+            launchArguments: ["Arkiv", "--finder-action"], presentFinderSetup: {}, presence: presence)
+        XCTAssertFalse(delegate.isForeground)
+        delegate.applicationDidFinishLaunching(Notification(name: NSApplication.didFinishLaunchingNotification))
+        XCTAssertEqual(policies, [], "A Finder launch shows no browser and stays out of the Dock")
+        XCTAssertFalse(delegate.isInteractive)
+        XCTAssertFalse(NSApp.windows.contains { !before.contains(ObjectIdentifier($0)) && $0.windowController is BrowserWindowController })
+        delegate.enterBackground()
+        XCTAssertEqual(policies, [], "Already an accessory app")
+
+        // Opening Arkiv from Applications or the Dock while it works in the background.
+        XCTAssertTrue(delegate.applicationShouldHandleReopen(NSApp, hasVisibleWindows: false))
+        XCTAssertEqual(policies, [.regular])
+        XCTAssertTrue(delegate.isForeground)
+        XCTAssertTrue(delegate.isInteractive)
+        XCTAssertTrue(NSApp.windows.contains { !before.contains(ObjectIdentifier($0)) && $0.windowController is BrowserWindowController })
+        delegate.enterBackground()
+        XCTAssertEqual(policies, [.regular], "Later Finder actions never take an opened app out of the Dock")
+        XCTAssertEqual(terminations, 0)
+    }
+
+    @MainActor
+    func testServicesRequestInUnusedLaunchLeavesTheDock() {
+        var policies: [NSApplication.ActivationPolicy] = []
+        let presence = AppPresence(setActivationPolicy: { policies.append($0) }, terminate: {})
+        let delegate = AppDelegate(updates: UpdateController(publicKey: { nil }, makeDriver: { fatalError("Keyless build") }),
+            launchArguments: ["Arkiv"], presentFinderSetup: {}, presence: presence)
+        XCTAssertTrue(delegate.isForeground, "Launches without --finder-action start as regular apps")
+        delegate.enterBackground()
+        XCTAssertEqual(policies, [.accessory])
+        XCTAssertFalse(delegate.isForeground)
+        delegate.enterForeground()
+        XCTAssertEqual(policies, [.accessory, .regular])
+        delegate.enterForeground()
+        XCTAssertEqual(policies, [.accessory, .regular])
+    }
+
     func testNearbyExtractionDoesNotRevealOrNavigateFinder() async {
         await MainActor.run {
             let output = URL(fileURLWithPath: "/Users/test/Downloads/Compressed")

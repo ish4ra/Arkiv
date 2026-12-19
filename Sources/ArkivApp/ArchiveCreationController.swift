@@ -9,6 +9,8 @@ final class ArchiveCreationController {
     private var setup: CreateArchiveSheet?
     private var operation: FinderOperationWindow?
     private let worker = DispatchQueue(label: "xyz.isharalakshan.arkiv.create", qos: .userInitiated)
+    /// Called on the main thread when the setup window or an archive creation has fully ended.
+    var onIdle: (() -> Void)?
 
     func present(_ sources: [URL], parent: NSWindow?, encrypted: Bool = false) {
         guard !isBusy else { NSAlert(error: ArchiveFailure.message("An archive is already being created. Wait or cancel it first.")).runModal(); return }
@@ -18,9 +20,9 @@ final class ArchiveCreationController {
         sheet.complete = { [weak self] destination, name, preset, format, password, encryptFilenames, options, split in
             guard let self else { return }
             self.setup = nil
-            guard let destination else { return }
+            guard let destination else { self.onIdle?(); return }
             do { try self.compress(sources, destination: destination, name: name, format: format, password: password, encryptFilenames: encryptFilenames, preset: preset, sevenZipOptions: options, split: split) }
-            catch { NSAlert(error: error).runModal() }
+            catch { NSAlert(error: error).runModal(); self.onIdle?() }
         }
         sheet.present(parent: parent)
     }
@@ -35,6 +37,7 @@ final class ArchiveCreationController {
         let operation = FinderOperationWindow(archive: destination.appendingPathComponent(name + format.fileExtension), verb: "Compressing")
         self.operation = operation
         operation.showWindow(nil) // nonactivating panel: Finder retains focus
+        operation.window?.orderFrontRegardless() // above Finder even when Arkiv is in the background
         let cancellation = operation.cancellation
         worker.async { [self] in
             // ProgressReceiver invokes its closure serially on this worker.
@@ -46,6 +49,7 @@ final class ArchiveCreationController {
                 }
             }
             DispatchQueue.main.async { [self] in
+                defer { onIdle?() }
                 isBusy = false
                 operation.finish(); operation.close(); self.operation = nil
                 ExtractionFeedback.completed(result)

@@ -5,21 +5,50 @@ import ArkivFinderIntegration
 import ArkivCore
 import ArkivPresentation
 
+/// How the running process presents itself to the system. Tests use `.inert`
+/// so they never change the test runner's Dock presence or quit it.
+struct AppPresence {
+    var setActivationPolicy: (NSApplication.ActivationPolicy) -> Void
+    var terminate: () -> Void
+    static let inert = AppPresence(setActivationPolicy: { _ in }, terminate: {})
+    static let live = AppPresence(setActivationPolicy: { _ = NSApp.setActivationPolicy($0) },
+                                  terminate: { NSApp.terminate(nil) })
+}
+
+/// Arkiv is an `LSUIElement` app, so a launch never puts it in the Dock by itself.
+/// An interactive launch (Applications, Dock, Spotlight, opening an archive)
+/// becomes a regular Dock app before its first window. A launch made only for a
+/// Finder operation stays an accessory app: it shows just its chooser, progress
+/// panel and prompts, and quits once the operation has fully ended. Anything
+/// interactive later in that session (reopening the app, Open in Arkiv) promotes
+/// it to a regular app, which then stays open like any other.
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private let preferences: AppPreferences
     private let recents: RecentArchives
     private let updates: UpdateController
     private let launchArguments: [String]
     private let presentFinderSetup: (() -> Void)?
+    private let presence: AppPresence
+    /// Whether the process is currently a regular (Dock) app rather than an accessory.
+    private(set) var isForeground: Bool
+    /// Whether the user has engaged Arkiv's own UI in this process.
+    private(set) var isInteractive = false
     override convenience init() {
-        self.init(updates: UpdateController(), launchArguments: CommandLine.arguments)
+        self.init(updates: UpdateController(), launchArguments: CommandLine.arguments, presence: .live)
     }
-    init(updates: UpdateController, launchArguments: [String], presentFinderSetup: (() -> Void)? = nil, recents: RecentArchives = RecentArchives(), preferences: AppPreferences = AppPreferences()) {
+    init(updates: UpdateController, launchArguments: [String], presentFinderSetup: (() -> Void)? = nil, recents: RecentArchives = RecentArchives(), preferences: AppPreferences = AppPreferences(), presence: AppPresence = .inert) {
         self.preferences = preferences
         self.recents = recents
         self.updates = updates; self.launchArguments = launchArguments; self.presentFinderSetup = presentFinderSetup
+        self.presence = presence
+        isForeground = Self.launchActivationPolicy(arguments: launchArguments) == .regular
         super.init()
         recents.open = { [weak self] url in self?.open(url) }
+        finderServices.onRequest = { [weak self] action in
+            if action != .open { self?.enterBackground() }
+        }
+        finderServices.onIdle = { [weak self] in self?.scheduleBackgroundExit() }
+        creation.onIdle = { [weak self] in self?.scheduleBackgroundExit() }
     }
     private let finderDeliveryDiagnostic = FinderDeliveryDiagnostic.fromArguments()
     private(set) lazy var settings = SettingsWindowController(preferences: preferences, recents: recents,
@@ -55,16 +84,71 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     static func shouldShowInitialBrowser(arguments: [String], handledRequest: Bool) -> Bool {
         !arguments.contains("--finder-action") && !handledRequest
     }
+    /// Set in main.swift before the app finishes launching. Finder Sync launches
+    /// pass `--finder-action`; every other launch is a regular app from the start.
+    static func launchActivationPolicy(arguments: [String]) -> NSApplication.ActivationPolicy {
+        arguments.contains("--finder-action") ? .accessory : .regular
+    }
+    /// A background (Finder-only) session ends once nothing is left on screen or running.
+    static func shouldEndBackgroundSession(interactive: Bool, busy: Bool, visibleWindows: Bool) -> Bool {
+        !interactive && !busy && !visibleWindows
+    }
+    /// Services deliver their request just after a non-default launch.
+    static let serviceRequestGrace: TimeInterval = 1
+    /// Lets the completion sound finish and a follow-up Finder action reuse this process.
+    static let backgroundExitDelay: TimeInterval = 2
     func applicationDidFinishLaunching(_ notification: Notification) {
         DispatchQueue.global(qos: .utility).async { ArchiveOpenSession.cleanStaleTemporaryData() }
         buildMenus()
-        if Self.shouldShowInitialBrowser(arguments: launchArguments, handledRequest: handledLaunchRequest) {
-            if windows.isEmpty { newWindow(nil) }
-            NSApp.activate(ignoringOtherApps: true)
-            beginInteractiveSession()
+        guard Self.shouldShowInitialBrowser(arguments: launchArguments, handledRequest: handledLaunchRequest) else {
+            scheduleBackgroundExit()
+            return
+        }
+        let isDefaultLaunch = notification.userInfo?[NSApplication.launchIsDefaultUserInfoKey] as? Bool ?? true
+        if isDefaultLaunch || finderDeliveryDiagnostic != nil { showInitialBrowser(); return }
+        // A Finder Services launch is not a default launch and carries no arguments.
+        // Its request arrives just after launch; show the browser only if none does.
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.serviceRequestGrace) { [weak self] in
+            guard let self, !self.receivedFinderRequest, !self.isInteractive else { return }
+            self.showInitialBrowser()
+        }
+    }
+    private func showInitialBrowser() {
+        enterForeground()
+        if windows.isEmpty { newWindow(nil) }
+        NSApp.activate(ignoringOtherApps: true)
+        beginInteractiveSession()
+    }
+    private var receivedFinderRequest = false
+    /// Makes Arkiv a regular Dock app with a menu bar. Called before any of its
+    /// own windows appear, and before activation, so the menu bar is in place.
+    func enterForeground() {
+        isInteractive = true
+        guard !isForeground else { return }
+        isForeground = true
+        presence.setActivationPolicy(.regular)
+    }
+    /// A Finder operation in a process nobody has used interactively (a Services
+    /// launch) leaves the Dock and shows only its own panels.
+    func enterBackground() {
+        receivedFinderRequest = true
+        guard !isInteractive, isForeground else { return }
+        isForeground = false
+        presence.setActivationPolicy(.accessory)
+    }
+    private var isBusy: Bool { finderServices.isBusy || creation.isBusy || windows.contains(where: \.isBusy) }
+    /// Quits a Finder-only session shortly after its operation has fully ended,
+    /// as Archive Utility does. Never quits once the user has opened Arkiv.
+    private func scheduleBackgroundExit() {
+        guard !isInteractive, finderDeliveryDiagnostic == nil else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.backgroundExitDelay) { [weak self] in
+            guard let self, Self.shouldEndBackgroundSession(interactive: self.isInteractive, busy: self.isBusy,
+                visibleWindows: NSApp.windows.contains { $0.isVisible }) else { return }
+            self.presence.terminate()
         }
     }
     private func beginInteractiveSession() {
+        enterForeground()
         guard !startedInteractiveSession, finderDeliveryDiagnostic == nil else { return }
         startedInteractiveSession = true
         updates.start()
@@ -81,7 +165,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         finderSetup.refresh()
         if !windows.isEmpty { beginInteractiveSession() }
     }
-    @objc func newWindow(_ sender: Any?) { makeWindow().showWindow(nil) }
+    @objc func newWindow(_ sender: Any?) { enterForeground(); makeWindow().showWindow(nil) }
     private func makeWindow() -> BrowserWindowController {
         let recents = self.recents
         let controller = BrowserWindowController()
@@ -120,6 +204,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         for url in panel.urls { open(url, preferred: preferred) }
     }
     private func open(_ url: URL, preferred: UUID? = nil) {
+        enterForeground()
         let preferred = preferred ?? windows.first(where: { $0.window === NSApp.keyWindow })?.windowID
         let id = BrowserPresentation.window(for: url, preferred: preferred, among: windows.map(\.routingState))
         let controller = windows.first(where: { $0.windowID == id }) ?? makeWindow()
@@ -131,10 +216,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         else if let accepted = controller.recentArchiveURL { recents.accepted(accepted) }
     }
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        let wasForeground = isForeground
+        enterForeground()
         if !flag {
             if let controller = windows.last { controller.showWindow(nil) }
             else { newWindow(nil) }
         }
+        // A background (accessory) process is not activated by the reopen itself.
+        if !wasForeground { NSApp.activate(ignoringOtherApps: true) }
         beginInteractiveSession()
         return true
     }
@@ -150,7 +239,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                         try creation.compress(request.sources, format: request.command == .sevenZip ? .sevenZip : .zip)
                     }
                     else { creation.present(request.sources, parent: windows.first(where: { $0.window === NSApp.keyWindow })?.window, encrypted: request.command == .password) }
-                } catch { NSAlert(error: error).runModal() }
+                } catch { NSAlert(error: error).runModal(); scheduleBackgroundExit() }
             } else if url.scheme == FinderHandoff.scheme {
                 do {
                     if let diagnostic = finderDeliveryDiagnostic {
@@ -160,7 +249,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                         }
                     } else { try finderServices.receive(url) }
                 }
-                catch { NSAlert(error: error).runModal() }
+                catch { NSAlert(error: error).runModal(); scheduleBackgroundExit() }
             } else if url.isFileURL { open(url) }
         }
     }
@@ -175,6 +264,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc private func showAppearanceSettings(_ sender: Any?) { showSettings(pane: .appearance) }
 
     @objc private func showFinderIntegration(_ sender: Any?) {
+        enterForeground()
         finderSetup.showSetup()
     }
 
@@ -288,5 +378,6 @@ NSWindow.allowsAutomaticWindowTabbing = false
 let app = NSApplication.shared
 let delegate = AppDelegate()
 app.delegate = delegate
-app.setActivationPolicy(.regular)
+// Info.plist sets LSUIElement, so nothing reaches the Dock until this runs.
+app.setActivationPolicy(AppDelegate.launchActivationPolicy(arguments: CommandLine.arguments))
 app.run()
