@@ -11,6 +11,8 @@
 <key>CFBundleIconFile</key><string>Arkiv</string>
 <key>LSMinimumSystemVersion</key><string>13.0</string>
 <key>NSPrincipalClass</key><string>NSApplication</string>
+<!-- Starts outside the Dock; main.swift makes every interactive launch a regular app. -->
+<key>LSUIElement</key><true/>
 <key>NSHighResolutionCapable</key><true/>
 <key>NSHumanReadableCopyright</key><string>Copyright © 2026 Arkiv contributors. Licensed under GPL-3.0-or-later.</string>
 <key>CFBundleDocumentTypes</key><array>

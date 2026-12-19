@@ -88,6 +88,44 @@ protection, size limits, cancellation, progress and recovery behavior remain.
 Only one Finder extraction can run at a time. Services retain their existing
 AppKit delivery and behavior.
 
+## Launch and Dock behavior
+
+Arkiv's `Info.plist` sets `LSUIElement`, so launching it never adds a Dock tile
+by itself. `main.swift` chooses the activation policy before the app finishes
+launching:
+
+* **Interactive launches** (Applications, Dock, Spotlight, double-clicking an
+  archive, **Open in Arkiv**) become a regular app before the first window
+  appears, with the Dock tile, menu bar and browser as before.
+* **Finder operation launches** (Extract Here, Extract to Folder, Extract To…,
+  Test Archive, Compress…, Add to Archive…) carry `--finder-action` and stay an
+  accessory app: no Dock tile, no menu bar and no browser window. Only the
+  destination chooser, the floating progress panel and any prompts appear. About
+  two seconds after the operation, its alerts and any password retries have
+  ended, the process quits, as Archive Utility does.
+* **Services launches** carry no arguments, so they start as a regular app.
+  AppKit marks them as non-default launches; Arkiv waits up to a second for the
+  service request and, if it is an extraction, leaves the Dock before showing
+  its panel. If no request arrives, the browser opens as usual.
+* Reopening Arkiv (Applications or Dock) or **Open in Arkiv** during a background
+  operation promotes the process to a regular app, which then stays open and is
+  never quit automatically.
+
+Extract To activates Arkiv for its chooser only in a background session, which
+has no windows to raise; with browser windows open it floats the chooser
+without activating, so the browser stays where it is.
+
+**Real-Mac acceptance (not automated).** With Arkiv quit, run Extract Here,
+Extract To… (including Cancel in the chooser), Test Archive and Compress to
+“….zip” from the Arkiv Finder menu. Confirm no Dock tile or menu bar appears at
+any point, the progress panel shows the same icon Finder shows for that file
+(Seal Dark where Arkiv is the default app, Archive Utility's otherwise), and
+Arkiv no longer appears in Activity Monitor a few seconds later. Repeat with a
+password-protected archive. During a long extraction, open Arkiv from
+Applications: the Dock tile, menu bar and browser appear, and Arkiv stays open
+afterwards. With Arkiv already open, the same Finder actions leave it open and
+do not raise the browser for Extract To….
+
 ## Enablement (requires user approval)
 
 On first launch with the extension disabled, Arkiv shows a compact native

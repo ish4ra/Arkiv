@@ -10,6 +10,12 @@ final class FinderServiceProvider: NSObject {
     private(set) var isBusy = false
     private var operation: FinderOperationWindow?
     private let worker = DispatchQueue(label: "xyz.isharalakshan.arkiv.finder", qos: .userInitiated)
+    /// Called on the main thread for each validated request, Services included,
+    /// before any of its UI appears.
+    var onRequest: ((FinderAction) -> Void)?
+    /// Called on the main thread when an operation has fully ended: its panel,
+    /// alerts and any password retries are finished, or its chooser was cancelled.
+    var onIdle: (() -> Void)?
     init(openArchive: @escaping (URL) -> Void) { self.openArchive = openArchive }
 
     static func request(from pasteboard: NSPasteboard, userData: String?) throws -> FinderRequest {
@@ -39,8 +45,9 @@ final class FinderServiceProvider: NSObject {
     /// No engine work or writes happen until the main app has validated the request.
     func perform(_ request: FinderRequest) throws {
         guard Thread.isMainThread else { throw FinderHandoffError.invalidRequest }
+        onRequest?(request.action)
         if request.action == .open {
-            NSApp.activate(ignoringOtherApps: true)
+            // The browser owns activation: it first makes Arkiv a regular Dock app.
             openArchive(request.archive)
             return
         }
@@ -86,6 +93,7 @@ final class FinderServiceProvider: NSObject {
                 }
             }
             DispatchQueue.main.async { [self] in
+                defer { if !self.isBusy { self.onIdle?() } }
                 self.isBusy = false; operation.finish(); operation.close(); self.operation = nil
                 switch result {
                 case .success(let value):
@@ -115,10 +123,12 @@ final class FinderServiceProvider: NSObject {
             panel.canCreateDirectories = true; panel.allowsMultipleSelection = false
             panel.prompt = "Extract"
             panel.message = "Create a separate folder for \(request.archive.lastPathComponent). Existing items are never replaced."
-            // Activating the app would raise the browser window; float the chooser instead.
+            // With browser windows open, activating would raise them; float the chooser
+            // instead. A Finder-only session has no windows, so it takes focus for typing.
+            if NSApp.activationPolicy() != .regular { NSApp.activate(ignoringOtherApps: true) }
             panel.level = .floating
             panel.orderFrontRegardless()
-            guard panel.runModal() == .OK, let url = panel.url else { isBusy = false; return }
+            guard panel.runModal() == .OK, let url = panel.url else { isBusy = false; onIdle?(); return }
             destination = url
         }
         let operation = FinderOperationWindow(archive: request.archive)
@@ -139,6 +149,7 @@ final class FinderServiceProvider: NSObject {
                 }
             }
             DispatchQueue.main.async { [self] in
+                defer { if !self.isBusy { self.onIdle?() } }
                 self.isBusy = false
                 operation.finish(); operation.close(); self.operation = nil
                 ExtractionFeedback.completed(result)
