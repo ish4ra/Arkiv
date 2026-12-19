@@ -7,6 +7,8 @@ import ArkivPresentation
 final class ArchiveCreationController {
     private(set) var isBusy = false
     private var setup: CreateArchiveSheet?
+    /// Whether the Add to Archive / Compress with Password setup is still open.
+    var isPresentingSetup: Bool { setup != nil }
     private var operation: FinderOperationWindow?
     private let worker = DispatchQueue(label: "xyz.isharalakshan.arkiv.create", qos: .userInitiated)
     /// Called on the main thread when the setup window or an archive creation has fully ended.
@@ -164,6 +166,8 @@ final class CreateArchiveSheet: NSWindowController, NSWindowDelegate, NSTextFiel
         let panel = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 480, height: 360),
                             styleMask: [.titled, .closable], backing: .buffered, defer: false)
         super.init(window: panel)
+        // A Finder-only session has no Dock tile to bring a hidden panel back from.
+        panel.hidesOnDeactivate = false
         panel.title = "Create Archive"; panel.isReleasedWhenClosed = false; panel.delegate = self
         panel.tabbingMode = .disallowed
         name.stringValue = CreationHandoff.baseName(for: sources)

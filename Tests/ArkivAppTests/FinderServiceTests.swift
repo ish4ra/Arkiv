@@ -73,6 +73,33 @@ final class FinderServiceTests: XCTestCase {
         XCTAssertEqual(policies, [.accessory, .regular])
     }
 
+    /// A Finder-only session has no Dock tile, so a setup panel hidden on
+    /// deactivation could not be brought back, and background exit must wait for it.
+    @MainActor
+    func testFinderCreationSetupStaysVisibleAndCountsAsOpen() throws {
+        _ = NSApplication.shared
+        let sheet = CreateArchiveSheet(sources: [URL(fileURLWithPath: "/tmp/input.txt")], encrypted: false)
+        defer { sheet.close() }
+        XCTAssertEqual(try XCTUnwrap(sheet.window).hidesOnDeactivate, false)
+
+        let creation = ArchiveCreationController()
+        XCTAssertFalse(creation.isPresentingSetup)
+        var idle = 0
+        creation.onIdle = { idle += 1 }
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: false)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let source = root.appendingPathComponent("input.txt")
+        try Data("x".utf8).write(to: source)
+        creation.present([source], parent: nil)
+        defer { NSApp.windows.filter { $0.windowController is CreateArchiveSheet }.forEach { $0.close() } }
+        XCTAssertTrue(creation.isPresentingSetup)
+        let window = try XCTUnwrap(NSApp.windows.first { $0.windowController is CreateArchiveSheet && $0.isVisible })
+        XCTAssertTrue(window.delegate?.windowShouldClose?(window) == false, "Closing cancels through the setup")
+        XCTAssertFalse(creation.isPresentingSetup)
+        XCTAssertEqual(idle, 1)
+    }
+
     func testNearbyExtractionDoesNotRevealOrNavigateFinder() async {
         await MainActor.run {
             let output = URL(fileURLWithPath: "/Users/test/Downloads/Compressed")
