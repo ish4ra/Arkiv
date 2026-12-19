@@ -108,7 +108,9 @@ final class BundledDocumentIcons {
         entries = documentTypes.compactMap { entry in
             guard let icon = entry["CFBundleTypeIconFile"] as? String, !icon.isEmpty,
                   let identifiers = entry["LSItemContentTypes"] as? [String] else { return nil }
-            return (identifiers.compactMap { UTType($0) }, icon)
+            // Arkiv imports most of these types, so build each from its identifier
+            // even when Launch Services has not registered that declaration yet.
+            return (identifiers.map { UTType(importedAs: $0) }, icon)
         }
         self.iconURL = iconURL
     }

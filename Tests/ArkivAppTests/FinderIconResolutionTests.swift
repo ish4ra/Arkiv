@@ -83,8 +83,8 @@ final class FinderIconResolutionTests: XCTestCase {
         var requested: [String] = []
         let icons = BundledDocumentIcons(documentTypes: types, iconURL: { requested.append($0); return nil })
         XCTAssertEqual(icons.iconFileName(for: .zip), "Arkiv-ZIP.icns")
-        XCTAssertEqual(icons.iconFileName(for: UTType("org.7-zip.7-zip-archive")!), "Arkiv-7z.icns")
-        XCTAssertEqual(icons.iconFileName(for: UTType("org.gnu.gnu-zip-tar-archive")!), "Arkiv-TGZ.icns",
+        XCTAssertEqual(icons.iconFileName(for: UTType(importedAs: "org.7-zip.7-zip-archive")), "Arkiv-7z.icns")
+        XCTAssertEqual(icons.iconFileName(for: UTType(importedAs: "org.gnu.gnu-zip-tar-archive")), "Arkiv-TGZ.icns",
                        "An exact declaration wins over a type it conforms to")
         XCTAssertNil(icons.iconFileName(for: .plainText))
         XCTAssertNil(icons.icon(for: .zip))
