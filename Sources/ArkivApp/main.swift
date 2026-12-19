@@ -136,7 +136,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         isForeground = false
         presence.setActivationPolicy(.accessory)
     }
-    private var isBusy: Bool { finderServices.isBusy || creation.isBusy || windows.contains(where: \.isBusy) }
+    private var isBusy: Bool {
+        finderServices.isBusy || creation.isBusy || creation.isPresentingSetup || windows.contains(where: \.isBusy)
+    }
     private var pendingBackgroundExit: DispatchWorkItem?
     /// Quits a Finder-only session shortly after its operation has fully ended,
     /// as Archive Utility does. Never quits once the user has opened Arkiv.
