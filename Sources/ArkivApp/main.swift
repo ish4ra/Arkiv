@@ -137,15 +137,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         presence.setActivationPolicy(.accessory)
     }
     private var isBusy: Bool { finderServices.isBusy || creation.isBusy || windows.contains(where: \.isBusy) }
+    private var pendingBackgroundExit: DispatchWorkItem?
     /// Quits a Finder-only session shortly after its operation has fully ended,
     /// as Archive Utility does. Never quits once the user has opened Arkiv.
+    /// Each call replaces the pending check, so the latest operation gets the full delay.
     private func scheduleBackgroundExit() {
+        pendingBackgroundExit?.cancel()
+        pendingBackgroundExit = nil
         guard !isInteractive, finderDeliveryDiagnostic == nil else { return }
-        DispatchQueue.main.asyncAfter(deadline: .now() + Self.backgroundExitDelay) { [weak self] in
-            guard let self, Self.shouldEndBackgroundSession(interactive: self.isInteractive, busy: self.isBusy,
+        let check = DispatchWorkItem { [weak self] in
+            guard let self else { return }
+            self.pendingBackgroundExit = nil
+            guard Self.shouldEndBackgroundSession(interactive: self.isInteractive, busy: self.isBusy,
                 visibleWindows: NSApp.windows.contains { $0.isVisible }) else { return }
             self.presence.terminate()
         }
+        pendingBackgroundExit = check
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.backgroundExitDelay, execute: check)
     }
     private func beginInteractiveSession() {
         enterForeground()
