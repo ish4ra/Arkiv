@@ -51,7 +51,8 @@ final class FinderServiceExtractionTests: XCTestCase {
     private func samples() throws -> [Sample] {
         let tar: Set<String> = ["folder", "empty", "nested.zip", "empty-folder", "symbolic", "hard"]
         var all = [
-            Sample(name: "Movie.rar", files: ["Movie.rar": "rar/rar4-stored.rar"], folder: "Movie", expect: ["testdir"]),
+            Sample(name: "Movie.rar", files: ["Movie.rar": "rar/rar4-stored.rar"], folder: "Movie",
+                   expect: ["test.txt", "testlink", "testdir", "testemptydir"]),
             Sample(name: "rar4-stored-single.part2.rar", files: try volumes("rar-multipart", "rar4-stored-single.part"), folder: "rar4-stored-single", expect: []),
             Sample(name: "rar5-compressed.part01.rar", files: try volumes("rar-multipart", "rar5-compressed.part"), folder: "rar5-compressed", expect: []),
             Sample(name: "lzma2.7z.001", files: try volumes("split-sevenzip", "lzma2.7z."), folder: "lzma2", expect: ["tree"]),
