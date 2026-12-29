@@ -69,8 +69,9 @@ redesigned after build 30701:
   catalogue; rejected or failed catalogue; not configured (a build without a
   theme key; installed themes keep working).
 * **Boundary note, shown in the pane:** downloaded themes apply inside Arkiv;
-  Finder keeps the bundled Seal Dark document icons. Arkiv never modifies its
-  app bundle, archives or default apps.
+  Finder keeps the bundled Seal Dark document icons, and only where Arkiv is the
+  default app (see [Default App](settings.md#default-app)). Arkiv never modifies
+  its app bundle or archives.
 
 ## Where a theme applies
 

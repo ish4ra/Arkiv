@@ -63,14 +63,29 @@ class DocumentIconTests(unittest.TestCase):
         for uti in icons.ICONS.values():
             for field, value in [('LSHandlerRank', 'Owner'), ('LSHandlerRank', 'Default'), ('CFBundleTypeRole', 'Editor')]:
                 changed = copy.deepcopy(self.info)
-                next(d for d in changed['CFBundleDocumentTypes'] if d['LSItemContentTypes'] == [uti])[field] = value
+                next(d for d in changed['CFBundleDocumentTypes'] if d['LSItemContentTypes'][0] == uti)[field] = value
                 with self.assertRaises(AssertionError):
                     icons.verify_metadata(changed)
+
+    def test_only_reviewed_alternate_types_are_claimed(self):
+        declared = {d['LSItemContentTypes'][0]: d['LSItemContentTypes'][1:] for d in self.info['CFBundleDocumentTypes']}
+        self.assertEqual({uti: extra for uti, extra in declared.items() if extra}, {'org.zstandard.zstd': icons.ALTERNATES['ZSTD']})
+        for uti, extra in [('com.rarlab.rar-archive', 'com.example.rar'), ('org.zstandard.zstd', 'public.data')]:
+            changed = copy.deepcopy(self.info)
+            next(d for d in changed['CFBundleDocumentTypes'] if d['LSItemContentTypes'][0] == uti)['LSItemContentTypes'].append(extra)
+            with self.assertRaises(AssertionError):
+                icons.verify_metadata(changed)
+        # Another app's identifier is attached to the icon, never declared by Arkiv.
+        changed = copy.deepcopy(self.info)
+        changed['UTImportedTypeDeclarations'].append({'UTTypeIdentifier': 'com.facebook.zstandard-archive', 'UTTypeConformsTo': ['public.data', 'public.archive'],
+                                                      'UTTypeTagSpecification': {'public.filename-extension': ['zst']}})
+        with self.assertRaises(AssertionError):
+            icons.verify_metadata(changed)
 
     def test_stream_registration_keeps_existing_default_handlers(self):
         for uti in icons.STREAM_FORMATS:
             changed = copy.deepcopy(self.info)
-            next(d for d in changed['CFBundleDocumentTypes'] if d['LSItemContentTypes'] == [uti])['LSHandlerRank'] = 'Owner'
+            next(d for d in changed['CFBundleDocumentTypes'] if d['LSItemContentTypes'][0] == uti)['LSHandlerRank'] = 'Owner'
             with self.assertRaises(AssertionError):
                 icons.verify_metadata(changed)
 

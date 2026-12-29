@@ -139,7 +139,7 @@ Every earlier design is preserved as an **optional theme**, downloaded individua
 The full set is 20 themes: these eight, the original partial **Classic** icons (ZIP, 7z, TAR and RAR only) and 11 design variations. The [theme inventory](docs/document-icon-theme-inventory.md) lists each one's source and download size (0.54–8.86 MB).
 
 - **Inside Arkiv**, a selected theme changes archive rows, the window's proxy icon, the path bar, recent archives and Archive Info immediately, in every open window, without reopening anything.
-- **In Finder and Get Info**, documents keep the bundled Seal Dark icons, shown while Arkiv is the default app for that type. macOS reads them from the signed app; Arkiv never modifies its bundle or changes your default apps. A Quick Look thumbnail extension is being evaluated as a prototype ([feasibility report](docs/quicklook-thumbnail-feasibility.md)).
+- **In Finder and Get Info**, documents keep the bundled Seal Dark icons, shown while Arkiv is the default app for that type. macOS reads them from the signed app; Arkiv never modifies its bundle. Default apps change only when you ask in Settings → Default App. A Quick Look thumbnail extension is being evaluated as a prototype ([feasibility report](docs/quicklook-thumbnail-feasibility.md)).
 - Themes are verified against a signed catalogue, stored outside the app, and keep working offline once installed.
 
 > [!NOTE]
@@ -219,7 +219,7 @@ These protections have known limits. For example, the Finder extension's handoff
 | --- | --- |
 | **Published** in Public Beta 1 (build 35301) | Archive browser, search and Quick Look · extraction · ZIP, 7z, TAR and Zstandard creation · ZIP and 7z editing · split 7z · RAR reading, including multipart `name.partN.rar` sets · Finder integration · signed Sparkle updates · redesigned interface with sidebar Settings, accent and density customization ([design](docs/ui-redesign.md)) · document icon themes with the production catalogue (20 themes) · in-app licence notices |
 | **In review** | Quick Look thumbnail prototype and Finder feasibility report |
-| **Awaiting real-Mac validation** | The redesigned interface · complete theme acceptance (persistence, offline, removal, every in-app icon) · broader Finder extension acceptance · Finder rendering of the document icons · app icon at Dock and Finder sizes · ZIP and TAR associations |
+| **Awaiting real-Mac validation** | The redesigned interface · complete theme acceptance (persistence, offline, removal, every in-app icon) · broader Finder extension acceptance · Finder rendering of the document icons · app icon at Dock and Finder sizes · Finder actions beyond ZIP · default-app changes |
 | **Next** | Complete real-Mac acceptance of the redesign · Split ZIP (6) · Public beta hardening (7) · Community launch (8) · remaining archive-engine work ([public beta plan](docs/public-beta-plan.md)) |
 | **Planned** | More RAR methods, encrypted ZIP editing, editing more formats, archive comments · checksums, split/combine, benchmark, command-line companion · a Quick Look extension for archives · Developer ID signing and notarization |
 

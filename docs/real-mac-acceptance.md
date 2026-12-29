@@ -118,6 +118,16 @@ Only possible after the redesign is merged and published as a `dev-<build>`.
 | **Cancellation:** extract `many.zip` and press Cancel in the footer: no partial output folder remains | Cancellation tests | not yet performed |
 | Safe extraction: archives with `../` paths are refused (fixtures in `tests/fixtures`) | Hostile-path suite | not yet performed |
 
+### Finder actions and default app
+
+| Check | Automated | Real Mac |
+| --- | --- | --- |
+| Right-click a downloaded `.rar`, `.part1.rar`, `.tar.gz`, `.tgz`, `.zst` and `.7z.001` in Downloads: the Arkiv menu has the extraction actions, and Extract Here and Extract to “Name/” work | Names, URL delivery and extraction (`FinderArchiveNameTests`, `FinderFormatExtractionTests`, `FinderServiceExtractionTests`) | not yet performed |
+| Services offers the four actions for `.rar` and `.tar.gz`, including on an external drive | Registration read by the system parser | not yet performed |
+| Settings → Default App: first note the current app for every format; set one format, then all; macOS prompts, if any, are understandable; declining is reported | Real Launch Services on a CI runner (`scripts/diagnose-default-apps.sh`), no prompts seen by a person | not yet performed |
+| Finder shows Arkiv's icons for the changed formats; note how long it takes | Not provable on CI | not yet performed |
+| `mdls -name kMDItemContentType file.rar` prints `com.rarlab.rar-archive`; if not, record the type and installed archivers | Not applicable | not yet performed |
+
 ## 9. Accessibility
 
 | Check | Automated | Real Mac |
@@ -159,7 +169,9 @@ rm -rf ~/ArkivAcceptance
 
 Settings → General → Clear Recent Archives removes the test archives from
 Open Recent; Settings → Appearance → Restore Defaults; Settings → Document
-Icons → Restore Default and Remove any test themes.
+Icons → Restore Default and Remove any test themes. To undo the default-app test,
+select a file of each format, choose Get Info → **Open with** → the app you noted →
+**Change All**.
 
 The Quick Look prototype has its own, separate procedure:
 [feasibility report](quicklook-thumbnail-feasibility.md#real-mac-evaluation).

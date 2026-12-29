@@ -5,7 +5,7 @@ readers; it neither bundles nor invokes UnRAR, `rar`, Homebrew, or a 7z command.
 The actual libarchive version is available through `LibArchiveEngine.version`.
 No RAR encoder or restricted RAR source is included. Existing RAR document
 artwork and Viewer/Alternate registrations are unchanged. Direct Finder actions
-remain restricted to their existing ZIP/7z/TAR policy; open RAR through Arkiv.
+and Services accept `.rar`, including any `.partN.rar` volume.
 
 ## Backend and licensing evidence
 

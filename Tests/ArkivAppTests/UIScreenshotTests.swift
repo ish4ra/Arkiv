@@ -1,4 +1,5 @@
 import AppKit
+import UniformTypeIdentifiers
 import XCTest
 import ArkivCore
 import ArkivPresentation
@@ -142,10 +143,22 @@ final class UIScreenshotTests: XCTestCase {
                 return manager
             })
         settings.finderEnabled = { false }
+        // A Mac where another archiver opens some formats; nothing real is read or changed.
+        let arkivApp = URL(fileURLWithPath: "/Applications/Arkiv.app"), otherApp = URL(fileURLWithPath: "/Applications/Other Archiver.app")
+        let info = NSDictionary(contentsOf: app.appendingPathComponent("Contents/Info.plist")) as? [String: Any] ?? [:]
+        settings.defaultAppIcon = { format in
+            let entry = (info["CFBundleDocumentTypes"] as? [[String: Any]])?.first { ($0["LSItemContentTypes"] as? [String])?.first == format.declaredTypes[0] }
+            return (entry?["CFBundleTypeIconFile"] as? String).flatMap { NSImage(contentsOf: resources.appendingPathComponent($0)) } ?? NSImage()
+        }
+        settings.defaultApps = DefaultApps(application: arkivApp, workspace: DefaultAppsWorkspace(
+            type: { UTType(filenameExtension: $0) }, knownType: { UTType($0) },
+            handler: { ["public.zip-archive", "org.7-zip.7-zip-archive", "public.tar-archive"].contains($0.identifier) ? arkivApp : otherApp },
+            setHandler: { _, _ in XCTFail("Screenshots never change default apps") },
+            bundleIdentifier: { $0.lastPathComponent }, hasArkivIcon: { _ in true }, isReadOnlyVolume: { _ in false }, pause: {}))
         settings.currentThemeName = { "Seal Dark (included with Arkiv)" }
         settings.preview.documentIcons = icons
         defer { settings.close() }
-        for (pane, name) in [(SettingsWindowController.Pane.general, "13-settings-general"), (.appearance, "14-settings-appearance"),
+        for (pane, name) in [(SettingsWindowController.Pane.general, "13-settings-general"), (.defaultApps, "19-settings-default-app"), (.appearance, "14-settings-appearance"),
                              (.updates, "15-settings-updates"), (.documentIcons, "16-settings-document-icons-unconfigured")] {
             settings.present(pane: pane)
             try await shot(settings.window!, name + "-dark")
@@ -158,7 +171,7 @@ final class UIScreenshotTests: XCTestCase {
         preferences.restoreAppearanceDefaults()
 
         let files = try FileManager.default.contentsOfDirectory(atPath: output.path).filter { $0.hasSuffix(".png") }
-        XCTAssertGreaterThanOrEqual(files.count, 18)
+        XCTAssertGreaterThanOrEqual(files.count, 19)
     }
     private func descendants(_ view: NSView) -> [NSView] { [view] + view.subviews.flatMap(descendants) }
 }

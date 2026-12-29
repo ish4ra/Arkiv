@@ -176,7 +176,7 @@ final class DocumentIconThemeEndToEndTests: XCTestCase {
         try Data((report + "\n").utf8).write(to: output.appendingPathComponent("sidebar-label-contrast.txt"))
         XCTAssertGreaterThan(ink[2], 0.01, "Sidebar labels must be visible when drawn in the window's appearance")
         XCTAssertEqual((0..<controller.sidebar.numberOfRows).compactMap { (controller.sidebar.view(atColumn: 0, row: $0, makeIfNecessary: true) as? NSTableCellView)?.textField?.stringValue },
-                       ["General", "Appearance", "Document Icons", "Updates"])
+                       ["General", "Default App", "Appearance", "Document Icons", "Updates"])
         try await shot("02-available-seal-wine-dark", "seal-wine")
         await manager.downloadAndWait("seal-wine")
         try manager.apply("seal-wine")

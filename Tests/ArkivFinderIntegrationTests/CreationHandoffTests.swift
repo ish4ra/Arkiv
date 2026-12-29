@@ -14,6 +14,12 @@ final class CreationHandoffTests: XCTestCase {
         XCTAssertEqual(CreationHandoff.baseName(for: [file]), "my 日本語 🦊")
         XCTAssertEqual(CreationHandoff.baseName(for: [folder]), "Subs")
         XCTAssertEqual(CreationHandoff.baseName(for: [file, folder]), root.lastPathComponent)
+        // A folder keeps its whole name, even one that looks like an archive.
+        for name in ["Backup.tar.gz", "Set.part1.rar", "Old.zip"] {
+            let named = root.appendingPathComponent(name)
+            try FileManager.default.createDirectory(at: named, withIntermediateDirectories: false)
+            XCTAssertEqual(CreationHandoff.baseName(for: [named]), name)
+        }
         for command in [CreationCommand.addArchive, .zip, .sevenZip, .password] {
             let request = try CreationHandoff(command: command, sources: [file, folder])
             let decoded = try CreationHandoff(url: request.url)

@@ -3,10 +3,38 @@ import ArkivThemes
 import ArkivCore
 import ArkivFinderIntegration
 
+/// What a Finder operation asks of or shows to the person. Tests replace these
+/// steps to run whole operations unattended; the app always uses the defaults.
+struct FinderInteraction {
+    var alert: (NSAlert) -> NSApplication.ModalResponse = { $0.runModal() }
+    var password: (_ archive: URL, _ retry: Bool, _ completion: @escaping (String?) -> Void) -> Void = {
+        ArchivePasswordPrompt.ask(archive: $0, retry: $1, completion: $2)
+    }
+    /// The folder chosen for "Extract to…", or nil when the chooser is cancelled.
+    var destination: (_ archive: URL) -> URL? = FinderInteraction.chooseDestination
+    var warnings: (ArchiveExtractionReport) -> Void = { ExtractionFeedback.showWarnings($0) }
+    var reveal: ([URL]) -> Void = { NSWorkspace.shared.activateFileViewerSelecting($0) }
+
+    private static func chooseDestination(for archive: URL) -> URL? {
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = false; panel.canChooseDirectories = true
+        panel.canCreateDirectories = true; panel.allowsMultipleSelection = false
+        panel.prompt = "Extract"
+        panel.message = "Create a separate folder for \(archive.lastPathComponent). Existing items are never replaced."
+        // With browser windows open, activating would raise them; float the chooser
+        // instead. A Finder-only session has no windows, so it takes focus for typing.
+        if NSApp.activationPolicy() != .regular { NSApp.activate(ignoringOtherApps: true) }
+        panel.level = .floating
+        panel.orderFrontRegardless()
+        return panel.runModal() == .OK ? panel.url : nil
+    }
+}
+
 /// One main-app routing/operation owner shared by Services and Finder Sync.
 /// Services and validated URL handoffs share the same safe extractor.
 final class FinderServiceProvider: NSObject {
     private let openArchive: (URL) -> Void
+    private let interaction: FinderInteraction
     private(set) var isBusy = false
     private var operation: FinderOperationWindow?
     private let worker = DispatchQueue(label: "xyz.isharalakshan.arkiv.finder", qos: .userInitiated)
@@ -16,7 +44,9 @@ final class FinderServiceProvider: NSObject {
     /// Called on the main thread when an operation has fully ended: its panel,
     /// alerts and any password retries are finished, or its chooser was cancelled.
     var onIdle: (() -> Void)?
-    init(openArchive: @escaping (URL) -> Void) { self.openArchive = openArchive }
+    init(interaction: FinderInteraction = FinderInteraction(), openArchive: @escaping (URL) -> Void) {
+        self.interaction = interaction; self.openArchive = openArchive
+    }
 
     static func request(from pasteboard: NSPasteboard, userData: String?) throws -> FinderRequest {
         guard let value = userData, let action = FinderAction(rawValue: value) else {
@@ -29,7 +59,7 @@ final class FinderServiceProvider: NSObject {
         } else if let paths = pasteboard.propertyList(forType: NSPasteboard.PasteboardType("NSFilenamesPboardType")) as? [String] {
             guard paths.allSatisfy({ $0.hasPrefix("/") }) else { throw ArchiveFailure.message("Finder paths must be absolute.") }
             urls = paths.map { URL(fileURLWithPath: $0) }
-        } else { throw ArchiveFailure.message("Select one ZIP, TAR or 7z file in Finder.") }
+        } else { throw ArchiveFailure.message("Select one archive in Finder.") }
         return try FinderRequest(action: action, urls: urls)
     }
 
@@ -100,16 +130,16 @@ final class FinderServiceProvider: NSObject {
                     let alert = NSAlert(); alert.messageText = "Test Archive — " + value.state.rawValue
                     alert.informativeText = request.archive.lastPathComponent + "\n\n" + value.detail
                     alert.alertStyle = value.state == .ok ? .informational : .warning
-                    alert.runModal()
+                    _ = self.interaction.alert(alert)
                 case .failure(let error):
                     if case ArchiveFailure.cancelled = error { return }
                     if ArchivePasswordPrompt.isPasswordFailure(error) {
                         self.isBusy = true
-                        ArchivePasswordPrompt.ask(archive: request.archive, retry: password != nil) { [weak self] supplied in
+                        self.interaction.password(request.archive, password != nil) { [weak self] supplied in
                             guard let self else { return }
                             if let supplied { self.startTest(request, password: supplied) } else { self.isBusy = false }
                         }
-                    } else { NSAlert(error: error).runModal() }
+                    } else { _ = self.interaction.alert(NSAlert(error: error)) }
                 }
             }
         }
@@ -118,17 +148,7 @@ final class FinderServiceProvider: NSObject {
     private func start(_ request: FinderRequest, password: String? = nil, chosenDestination: URL? = nil) {
         var destination = chosenDestination
         if Self.requiresDestinationSelection(request.action) && destination == nil {
-            let panel = NSOpenPanel()
-            panel.canChooseFiles = false; panel.canChooseDirectories = true
-            panel.canCreateDirectories = true; panel.allowsMultipleSelection = false
-            panel.prompt = "Extract"
-            panel.message = "Create a separate folder for \(request.archive.lastPathComponent). Existing items are never replaced."
-            // With browser windows open, activating would raise them; float the chooser
-            // instead. A Finder-only session has no windows, so it takes focus for typing.
-            if NSApp.activationPolicy() != .regular { NSApp.activate(ignoringOtherApps: true) }
-            panel.level = .floating
-            panel.orderFrontRegardless()
-            guard panel.runModal() == .OK, let url = panel.url else { isBusy = false; onIdle?(); return }
+            guard let url = interaction.destination(request.archive) else { isBusy = false; onIdle?(); return }
             destination = url
         }
         let operation = FinderOperationWindow(archive: request.archive)
@@ -155,13 +175,13 @@ final class FinderServiceProvider: NSObject {
                 ExtractionFeedback.completed(result)
                 switch result {
                 case .success(let output):
-                    Self.showExtractionResult(output.url, action: request.action)
-                    ExtractionFeedback.showWarnings(output)
+                    Self.showExtractionResult(output.url, action: request.action, reveal: self.interaction.reveal)
+                    self.interaction.warnings(output)
                 case .failure(let failure):
                     if case ArchiveFailure.cancelled = failure { return }
                     if ArchivePasswordPrompt.isPasswordFailure(failure) {
                         self.isBusy = true
-                        ArchivePasswordPrompt.ask(archive: request.archive, retry: password != nil) { [weak self] supplied in
+                        self.interaction.password(request.archive, password != nil) { [weak self] supplied in
                             guard let self else { return }
                             if let supplied { self.start(request, password: supplied, chosenDestination: parent) }
                             else { self.isBusy = false }
@@ -172,10 +192,10 @@ final class FinderServiceProvider: NSObject {
                         alert.informativeText = recovery.localizedDescription
                         alert.addButton(withTitle: "OK")
                         alert.addButton(withTitle: "Show Extracted Files")
-                        if alert.runModal() == .alertSecondButtonReturn {
-                            NSWorkspace.shared.activateFileViewerSelecting([recovery.recoveryURL])
+                        if self.interaction.alert(alert) == .alertSecondButtonReturn {
+                            self.interaction.reveal([recovery.recoveryURL])
                         }
-                    } else { NSAlert(error: failure).runModal() }
+                    } else { _ = self.interaction.alert(NSAlert(error: failure)) }
                 }
             }
         }

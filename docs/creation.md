@@ -22,8 +22,8 @@ The menu for normal items offers:
 
 A single `file.txt` becomes `file.zip`; `Subs/` becomes `Subs.zip`; multiple items
 use their common parent name. Names are sanitized and existing output is never
-replaced: `Name.zip`, `Name (2).zip`, etc. Single ZIP/TAR/7z selections retain the
-existing archive extraction menu. The File menu also offers **Create Archive…**
+replaced: `Name.zip`, `Name (2).zip`, etc. A single archive of any readable format gets the
+extraction menu instead ([names](finder-sync.md#supported-names)). The File menu also offers **Create Archive…**
 (Shift-Command-N), allowing files/folders to be selected before setup.
 
 7z supports AES-256 content encryption and optional header/filename encryption.

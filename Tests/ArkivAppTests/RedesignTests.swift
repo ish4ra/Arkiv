@@ -319,7 +319,8 @@ final class RedesignTests: XCTestCase {
         controller.present()
         let window = try XCTUnwrap(controller.window)
         XCTAssertEqual(window.contentView?.bounds.size, SettingsWindowController.contentSize)
-        XCTAssertEqual(controller.sidebar.numberOfRows, 4)
+        XCTAssertEqual(controller.sidebar.numberOfRows, SettingsWindowController.Pane.allCases.count)
+        XCTAssertEqual(SettingsWindowController.Pane.allCases, [.general, .defaultApps, .appearance, .documentIcons, .updates])
         XCTAssertEqual(made, 0, "The theme manager is created only for the Document Icons pane")
         let oldAppearance = NSApp.appearance
         defer { NSApp.appearance = oldAppearance }

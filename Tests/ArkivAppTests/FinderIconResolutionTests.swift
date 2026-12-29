@@ -86,6 +86,11 @@ final class FinderIconResolutionTests: XCTestCase {
         XCTAssertEqual(icons.iconFileName(for: UTType(importedAs: "org.7-zip.7-zip-archive")), "Arkiv-7z.icns")
         XCTAssertEqual(icons.iconFileName(for: UTType(importedAs: "org.gnu.gnu-zip-tar-archive")), "Arkiv-TGZ.icns",
                        "An exact declaration wins over a type it conforms to")
+        for (identifier, icon) in [
+            ("public.tar-archive", "TAR"), ("com.rarlab.rar-archive", "RAR"), ("org.gnu.gnu-zip-archive", "GZIP"), ("public.bzip2-archive", "BZIP2"),
+            ("org.tukaani.xz-archive", "XZ"), ("org.zstandard.zstd", "ZSTD"), ("com.facebook.zstandard-archive", "ZSTD"),
+            ("com.facebook.zstandard-tar-archive", "ZSTD"), ("public.tar-bzip2-archive", "TBZ2"), ("org.tukaani.tar-xz-archive", "TXZ"),
+        ] { XCTAssertEqual(icons.iconFileName(for: UTType(importedAs: identifier)), "Arkiv-\(icon).icns", identifier) }
         XCTAssertNil(icons.iconFileName(for: .plainText))
         XCTAssertNil(icons.icon(for: .zip))
         XCTAssertEqual(requested, ["Arkiv-ZIP.icns"])

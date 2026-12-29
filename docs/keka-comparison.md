@@ -19,11 +19,11 @@ artwork, code or wording was copied. Only its public metadata was read.
 | TXZ | "XZ Tarball Archive": `org.tukaani.tar-xz-archive` (+2 others), extension `txz`, icon `txz.icns` | `org.tukaani.tar-xz-archive` → `Arkiv-TXZ.icns` |
 | `.tar.xz` | **No type or icon for the compound suffix.** No `tar.xz` extension appears anywhere in its plist | Same: Finder types `.tar.xz` as XZ. Arkiv uses TAR.XZ artwork only in its own windows |
 | `.tar.gz`, `.tar.bz2`, `.tar.zst` | No compound entries. `tgz`, `tbz2`, `tzst` are single-suffix types with their own icons | Same approach for `tgz`, `tbz2`, `txz` |
-| TZST | Its own imported type `com.facebook.zstandard-tar-archive` → `tzst.icns` | Shares `org.zstandard.zstd` with `.zst` (ZSTD icon), so no user association moves |
-| Zstandard | Imports `com.facebook.zstandard-archive` for `zst` | Imports `org.zstandard.zstd` for `zst` and `tzst` |
+| TZST | Its own imported type `com.facebook.zstandard-tar-archive` → `tzst.icns` | Shares `org.zstandard.zstd` with `.zst` (ZSTD icon), so no user association moves. Also lists Keka's type as an alternate |
+| Zstandard | Imports `com.facebook.zstandard-archive` for `zst` | Imports `org.zstandard.zstd` for `zst` and `tzst`; lists `com.facebook.zstandard-archive` as an alternate |
 | Imported type conformance | `public.data` and `public.archive` | Was `public.archive` only, which left `.rar`, `.zst` and `.tzst` unresolved by filename lookup. Now `public.data` and `public.archive` ([investigation](document-icons.md#tarxz-and-imported-type-investigation)) |
 | Handler rank | **`Default`** for almost every archive type | **`Alternate`** for every type |
-| Becoming the default app | Never automatic. The wiki says a separate **KekaExternalHelper** sets Keka as default for its formats (sandboxing limits); otherwise use Get Info → Open with → Change All | Never automatic; Get Info → Open with → Change All |
+| Becoming the default app | Never automatic. The wiki says a separate **KekaExternalHelper** sets Keka as default for its formats (sandboxing limits); otherwise use Get Info → Open with → Change All | Never automatic; buttons in Settings → Default App, or Get Info → Open with → Change All |
 | Generic volumes | Claims `.001`–`.099` ("Generic Archive Volume", rank Alternate, `vol.icns`) and `.r00`–`.r99` | Never claims numeric suffixes; split 7z is recognised by the engine's `.7z.NNN` rule inside Arkiv only |
 | Quick Look | No Quick Look extension in the app bundle (only a Finder Sync extension) | None yet (milestone 4) |
 | Icon files | 58 ICNS files, one per format family | 11 ICNS document icons, plus 6 in-app-only PNG sets |
@@ -44,9 +44,9 @@ artwork, code or wording was copied. Only its public metadata was read.
 * `LSHandlerRank Default` may let Keka win the default role on Macs where no
   other app claims a type more strongly. On a stock Mac, Archive Utility is the
   default for ZIP, TAR, GZIP, BZIP2 and XZ (observed in CI). Whether Keka's rank
-  displaces Archive Utility was not tested; Arkiv keeps `Alternate` and never
-  takes defaults.
+  displaces Archive Utility was not tested; Arkiv keeps `Alternate` and takes a
+  default only when asked in Settings.
 * If Keka and Arkiv are both installed, `.zst` has two imported declarations
   (`com.facebook.zstandard-archive` and `org.zstandard.zstd`). Which one
-  LaunchServices picks for a file was not tested. It could decide whether
-  Arkiv's ZSTD icon can apply.
+  LaunchServices picks for a file was not tested. Arkiv's Zstandard document type
+  now lists both, so its icon is declared either way.

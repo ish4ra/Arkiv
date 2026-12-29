@@ -47,7 +47,8 @@ public struct FinderHandoff: Sendable {
     public static func isArchiveURL(_ url: URL) -> Bool {
         url.isFileURL && [nil, "", "localhost"].contains(url.host) && url.user == nil && url.password == nil
             && url.port == nil && url.query == nil && url.fragment == nil && url.path.hasPrefix("/")
-            && !url.path.contains("\0") && !url.absoluteString.lowercased().contains("%00") && ["zip", "tar", "7z"].contains(url.pathExtension.lowercased())
+            && !url.path.contains("\0") && !url.absoluteString.lowercased().contains("%00") 
+            && FinderArchiveName.isSupported(url.lastPathComponent)
     }
 
     /// Menu eligibility only. The main app revalidates before invoking the engine.
@@ -63,10 +64,16 @@ public struct FinderHandoff: Sendable {
         return archive
     }
 
-    /// Shared with FinderRequest so menu and extraction use exactly the same name.
+    /// Shared with FinderRequest so menu and extraction use exactly the same name:
+    /// the archive's name without its whole archive suffix (`a.tar.gz` → `a`,
+    /// `a.part1.rar` → `a`, `a.7z.001` → `a`).
     public static func folderName(for archive: URL) -> String {
         let filename = archive.lastPathComponent
-        let base = String(filename.dropLast(filename.lowercased().hasSuffix(".7z") ? 3 : 4))
+        return sanitizedName(FinderArchiveName.stem(of: filename) ?? filename)
+    }
+
+    /// One safe path component of at most 180 UTF-8 bytes, never empty.
+    public static func sanitizedName(_ base: String) -> String {
         let invalid = CharacterSet.controlCharacters.union(CharacterSet(charactersIn: "/\\:"))
         let clean = base.components(separatedBy: invalid).joined(separator: "_")
             .trimmingCharacters(in: CharacterSet.whitespacesAndNewlines.union(CharacterSet(charactersIn: ".")))

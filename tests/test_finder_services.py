@@ -47,11 +47,28 @@ class FileServiceRegistrationTests(unittest.TestCase):
                     validate(info)
 
     def test_rejects_missing_or_broadened_file_types(self):
-        for types in [[], ['public.zip-archive'], ['public.data'], ['public.zip-archive', 'public.tar-archive', 'public.item']]:
-            with self.subTest(types=types):
-                self.info['NSServices'][0]['NSSendFileTypes'] = types
-                with self.assertRaisesRegex(ValueError, 'NSSendFileTypes'):
-                    validate(self.info)
+        full = self.info['NSServices'][0]['NSSendFileTypes']
+        # The second entry is the ZIP/TAR-only registration that hid every other format.
+        for types in [[], ['public.zip-archive', 'public.tar-archive'], ['public.data'], full + ['public.item'],
+                      full + ['public.data'], full + full[:1], *[[t for t in full if t != gone] for gone in full]]:
+            for index in range(4):
+                with self.subTest(types=types, index=index):
+                    info = copy.deepcopy(self.info)
+                    info['NSServices'][index]['NSSendFileTypes'] = types
+                    with self.assertRaisesRegex(ValueError, 'NSSendFileTypes'):
+                        validate(info)
+
+    def test_services_cover_every_document_type(self):
+        documents = [uti for d in self.info['CFBundleDocumentTypes'] for uti in d['LSItemContentTypes']]
+        self.assertEqual(len(self.info['CFBundleDocumentTypes']), 11)
+        for service in self.info['NSServices']:
+            self.assertEqual(service['NSSendFileTypes'], documents)
+        # Dropping a type from both places at once is still an error.
+        for service in self.info['NSServices']:
+            service['NSSendFileTypes'].remove('com.rarlab.rar-archive')
+        self.info['CFBundleDocumentTypes'] = [d for d in self.info['CFBundleDocumentTypes'] if 'com.rarlab.rar-archive' not in d['LSItemContentTypes']]
+        with self.assertRaises(ValueError):
+            validate(self.info)
 
     def test_validates_given_packaged_file_instead_of_source(self):
         with tempfile.TemporaryDirectory() as directory:

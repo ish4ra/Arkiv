@@ -27,7 +27,7 @@ final class FinderHandoffTests: XCTestCase {
     }
 
     func testUnsupportedArchiveURLsRejected() {
-        for value in ["https://host/a.zip", "file://remote/a.zip", "file:///tmp/a.tar.gz",
+        for value in ["https://host/a.zip", "file://remote/a.zip", "file:///tmp/a.zip.001",
                       "file:///tmp/a.txt", "file:///tmp/a.zip?command=extractHere", "file:///tmp/a.zip#fragment",
                       "file:///tmp/a%00.zip"] {
             XCTAssertThrowsError(try FinderHandoff(command: .open, archive: URL(string: value)!), value)

@@ -71,7 +71,6 @@ public struct CreationHandoff: Sendable {
         guard let first = sources.first else { return "Archive" }
         let directory = (try? FileManager.default.attributesOfItem(atPath: first.path)[.type] as? FileAttributeType) == .typeDirectory
         let raw = sources.count == 1 ? (directory ? first.lastPathComponent : first.deletingPathExtension().lastPathComponent) : first.deletingLastPathComponent().lastPathComponent
-        // Reuse the established filename sanitizer (expects a four-byte suffix).
-        return FinderHandoff.folderName(for: URL(fileURLWithPath: raw + ".zip"))
+        return FinderHandoff.sanitizedName(raw)
     }
 }

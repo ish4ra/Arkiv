@@ -291,7 +291,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc func testArchiveFile(_ sender: Any?) {
         let panel = NSOpenPanel(); panel.allowsMultipleSelection = false
         panel.canChooseDirectories = false; panel.canChooseFiles = true
-        panel.prompt = "Test"; panel.message = "Select a ZIP, 7z, or TAR archive to test, including a damaged archive."
+        panel.prompt = "Test"; panel.message = "Select an archive to test, including a damaged archive."
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do { try finderServices.perform(FinderRequest(action: .test, urls: [url])) }
         catch { NSAlert(error: error).runModal() }

@@ -166,6 +166,11 @@ jobs:
         # Arkiv temporarily the default for ZIP and XZ on this ephemeral runner only.
         continue-on-error: true
         run: swift scripts/diagnose-document-icon-coverage.swift --app build/Arkiv.app --ci-default-handler-experiment
+      - name: Default app changes on real Launch Services (throwaway runner)
+        # Compiles the app's DefaultApps.swift, sets all 11 formats, reads them back in a
+        # new process, repeats with a stub archiver owning another .rar type, then restores.
+        timeout-minutes: 10
+        run: scripts/ci-check.sh default-apps scripts/diagnose-default-apps.sh build/Arkiv.app
       - name: Validate update archive and appcast generation
         if: matrix.architecture == 'universal'
         run: |

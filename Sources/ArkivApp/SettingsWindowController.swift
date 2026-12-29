@@ -15,16 +15,17 @@ extension AppAppearance {
     }
 }
 
-/// Settings: one reusable window with a sidebar (General, Appearance,
-/// Document Icons, Updates) and a fixed size, so switching panes never
+/// Settings: one reusable window with a sidebar (General, Default App,
+/// Appearance, Document Icons, Updates) and a fixed size, so switching panes never
 /// resizes or animates the window. The Document Icons pane and its theme
 /// manager are created only when that pane is first shown.
 final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTableViewDataSource, NSTableViewDelegate {
     enum Pane: String, CaseIterable {
-        case general, appearance, documentIcons, updates
+        case general, defaultApps, appearance, documentIcons, updates
         var title: String {
             switch self {
             case .general: return "General"
+            case .defaultApps: return "Default App"
             case .appearance: return "Appearance"
             case .documentIcons: return "Document Icons"
             case .updates: return "Updates"
@@ -33,6 +34,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTa
         var symbol: String {
             switch self {
             case .general: return "gearshape.fill"
+            case .defaultApps: return "checkmark.seal.fill"
             case .appearance: return "paintpalette.fill"
             case .documentIcons: return "doc.on.doc.fill"
             case .updates: return "arrow.triangle.2.circlepath"
@@ -41,6 +43,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTa
         var badge: NSColor {
             switch self {
             case .general: return ArkivStyle.srgb(0x8A8790)
+            case .defaultApps: return ArkivStyle.srgb(0x4F7CC4)
             case .appearance: return ArkivStyle.color(for: .arkiv)
             case .documentIcons: return ArkivStyle.color(for: .brass)
             case .updates: return ArkivStyle.color(for: .jade)
@@ -58,6 +61,11 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTa
     var finderEnabled: () -> Bool = { FIFinderSyncController.isExtensionEnabled }
     /// Name of the document icon theme in use; replaced in tests.
     var currentThemeName: () -> String = SettingsWindowController.installedThemeName
+    /// Which app opens each archive format; replaced in tests. Showing Settings
+    /// only reads this. Changes come from the Default App pane's buttons.
+    var defaultApps = DefaultApps() { didSet { paneViews[.defaultApps] = nil; refreshDefaultApps() } }
+    /// Arkiv's icon for each format's row; replaced for screenshots.
+    var defaultAppIcon: (DefaultAppFormat) -> NSImage = DefaultAppsPane.documentIcon
     private let makeThemeManager: @MainActor () -> DocumentIconThemeManager
     private var themePaneStorage: DocumentIconThemePane?
 
@@ -69,6 +77,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTa
 
     // General
     let finderStatus = NSTextField(labelWithString: "")
+    let defaultAppSummary = NSTextField(labelWithString: "")
     let recentSummary = NSTextField(labelWithString: "")
     /// One button per `SupportLinks.platforms` entry, in the same order. They
     /// share one width and carry a small ↗ cue: each opens a web page.
@@ -146,7 +155,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTa
         window?.makeKeyAndOrderFront(nil)
         activateThemePaneIfShown()
     }
-    func windowDidBecomeKey(_ notification: Notification) { refresh(); activateThemePaneIfShown() }
+    func windowDidBecomeKey(_ notification: Notification) { refresh(); refreshDefaultApps(); activateThemePaneIfShown() }
     func windowWillClose(_ notification: Notification) { themePaneStorage?.deactivate() }
 
     /// The document icon theme pane, created on first use.
@@ -158,6 +167,23 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTa
         return pane
     }
     var isThemePaneLoaded: Bool { themePaneStorage != nil }
+
+    /// The Default App pane, created on first use.
+    var defaultAppsPane: DefaultAppsPane {
+        if let pane = paneViews[.defaultApps] as? DefaultAppsPane { return pane }
+        let pane = DefaultAppsPane(apps: defaultApps, icon: defaultAppIcon)
+        pane.onChange = { [weak self] in self?.refreshDefaultApps() }
+        paneViews[.defaultApps] = pane
+        return pane
+    }
+    /// Finder's Get Info and other apps can change defaults while Settings is open.
+    private func refreshDefaultApps() {
+        switch selectedPane {
+        case .general: defaultAppSummary.stringValue = DefaultApps.summary(defaultApps.statuses())
+        case .defaultApps: defaultAppsPane.refresh()
+        default: break
+        }
+    }
 
     /// Shows the Document Icons pane (creating its manager on first use).
     func showDocumentIcons() { select(.documentIcons) }
@@ -184,6 +210,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTa
                 view.bottomAnchor.constraint(equalTo: paneContainer.bottomAnchor),
             ])
         }
+        refreshDefaultApps()
         activateThemePaneIfShown()
     }
     private func activateThemePaneIfShown() {
@@ -198,6 +225,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTa
         case .general: view = makeGeneral()
         case .appearance: view = makeAppearance()
         case .updates: view = makeUpdates()
+        case .defaultApps: view = defaultAppsPane
         case .documentIcons: view = themePane
         }
         paneViews[pane] = view
@@ -268,8 +296,11 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTa
         finderStatus.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
         recentSummary.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
         recentSummary.textColor = .secondaryLabelColor
+        defaultAppSummary.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+        defaultAppSummary.textColor = .secondaryLabelColor
         let finder = SettingsForm.section("Finder", [
             SettingsForm.row("Arkiv Finder actions", control: button("Finder Integration…", #selector(openFinder(_:))), detailLabel: finderStatus),
+            SettingsForm.row("Default archive app", control: button("Manage…", #selector(manageDefaultApps(_:))), detailLabel: defaultAppSummary),
         ], footnote: "Right-click files in Finder for Arkiv actions. Enable Arkiv Finder yourself in macOS extension settings; Arkiv cannot grant this approval. The direct Arkiv menu covers items in your home folder; elsewhere, use Finder’s Services submenu.")
         let history = SettingsForm.section("Recent Archives", [
             SettingsForm.row("Recent archives", control: button("Clear Recent Archives", #selector(clearRecents(_:))), detailLabel: recentSummary),
@@ -422,6 +453,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTa
         window.makeKeyAndOrderFront(nil)
         window.runToolbarCustomizationPalette(sender)
     }
+    @objc func manageDefaultApps(_ sender: Any?) { select(.defaultApps) }
     @objc func chooseTheme(_ sender: Any?) { select(.documentIcons) }
     @objc func clearRecents(_ sender: Any?) { recents.clearMenu(sender); refresh() }
     @objc func checkUpdates(_ sender: Any?) { updates.checkForUpdates(sender) }

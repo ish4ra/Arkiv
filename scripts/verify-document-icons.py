@@ -33,6 +33,11 @@ ICONS = {
     'TBZ2': 'public.tar-bzip2-archive',
     'TXZ': 'org.tukaani.tar-xz-archive',
 }
+# Identifiers another installed archiver may declare for the same extensions, so
+# that Finder still finds Arkiv's icon when that app's declaration wins. Attached
+# to the document type only: never imported, exported or used for other formats.
+# Evidence: Keka 1.6.8's Info.plist (docs/keka-comparison.md).
+ALTERNATES = {'ZSTD': ['com.facebook.zstandard-archive', 'com.facebook.zstandard-tar-archive']}
 FORMATS = {name: ICONS[name] for name in ('ZIP', 'TAR', '7z', 'RAR')}
 STREAM_FORMATS = {'org.gnu.gnu-zip-archive': 'gz', 'public.bzip2-archive': 'bz2',
                   'org.tukaani.xz-archive': 'xz', 'org.zstandard.zstd': 'zst'}
@@ -68,7 +73,8 @@ def verify_metadata(info):
     declarations = info['CFBundleDocumentTypes']
     assert len(declarations) == len(ICONS)
     for name, uti in ICONS.items():
-        matches = [d for d in declarations if d['LSItemContentTypes'] == [uti]]
+        # Primary type first, then only the reviewed alternates.
+        matches = [d for d in declarations if d['LSItemContentTypes'] == [uti] + ALTERNATES.get(name, [])]
         assert len(matches) == 1, uti
         d = matches[0]
         assert d['CFBundleTypeIconFile'] == f'Arkiv-{name}.icns', uti
@@ -82,6 +88,7 @@ def verify_metadata(info):
         # types conforming to public.data, so a type conforming only to
         # public.archive stays unresolved (a dynamic type) for its extension.
         assert imported[uti]['UTTypeConformsTo'] == ['public.data', 'public.archive'], uti
+    assert not {u for utis in ALTERNATES.values() for u in utis} & set(imported), 'Alternate types belong to other apps'
     assert not set(SYSTEM_DECLARED) & set(imported), 'System-declared types are not redeclared'
     assert not info.get('UTExportedTypeDeclarations'), 'Arkiv does not own these standard formats'
     verify_no_generic_extensions(info)

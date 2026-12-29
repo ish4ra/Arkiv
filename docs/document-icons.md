@@ -19,7 +19,7 @@ are pinned by `branding/app-icon-preservation.json`.
 | `Arkiv-GZIP.icns` | pleated ribbon between brass plates | `org.gnu.gnu-zip-archive` (imported) | `.gz`, including `.tar.gz` |
 | `Arkiv-BZIP2.icns` | sorted ribbon bands | `public.bzip2-archive` (imported) | `.bz2`, including `.tar.bz2` |
 | `Arkiv-XZ.icns` | crystal (diamond) ribbon | `org.tukaani.xz-archive` (imported) | `.xz`, including `.tar.xz` |
-| `Arkiv-ZSTD.icns` | speed Z-fold | `org.zstandard.zstd` (imported) | `.zst`, `.tzst`, including `.tar.zst` |
+| `Arkiv-ZSTD.icns` | speed Z-fold | `org.zstandard.zstd` (imported); also `com.facebook.zstandard-archive` and `com.facebook.zstandard-tar-archive` when another app declares them | `.zst`, `.tzst`, including `.tar.zst` |
 | `Arkiv-TGZ.icns` | tape spiral + GZIP medallion, coral fold | `org.gnu.gnu-zip-tar-archive` (declared by macOS) | `.tgz` |
 | `Arkiv-TBZ2.icns` | tape spiral + BZIP2 medallion, moss fold | `public.tar-bzip2-archive` (declared by macOS) | `.tbz2`, `.tbz` |
 | `Arkiv-TXZ.icns` | tape spiral + XZ medallion, iris fold | `org.tukaani.tar-xz-archive` (declared by macOS) | `.txz` |
@@ -27,7 +27,8 @@ are pinned by `branding/app-icon-preservation.json`.
 Every type is registered as **Viewer** with **LSHandlerRank Alternate**.
 Imported declarations conform to `public.data` and `public.archive` (see
 [the TAR.XZ investigation](#tarxz-and-imported-type-investigation)). Arkiv
-exports no types and never changes a default application.
+exports no types. It changes a default application only when you click a button in
+[Settings → Default App](settings.md#default-app), never at launch or after an update.
 
 ## Alias decisions
 
@@ -42,10 +43,32 @@ exports no types and never changes a default application.
   Arkiv already declared it), and an association the user made for it does not move. It therefore shows the
   ZSTD icon. The TZST/TAR.ZST artwork is kept in `design/document-icons`.
 
+## Types declared by other archivers
+
+Finder uses one type per extension. If another installed app's type wins, an icon
+Arkiv declared for a different type cannot apply. What is known:
+
+* **Keka 1.6.8** (its real Info.plist, read on CI) uses the same types as Arkiv for
+  `.rar` and `.7z`, but `com.facebook.zstandard-archive` for `.zst` and
+  `com.facebook.zstandard-tar-archive` for `.tzst`. Arkiv's Zstandard document type
+  lists both as alternates, without declaring them itself.
+* **The Unarchiver, BetterZip, WinZip and RAR Extractor** could not be inspected, so
+  Arkiv makes no claim about their types. Settings → Default App handles an unknown
+  type by reading the one your Mac uses, and says when Arkiv has no icon for it.
+
+To see the type your Mac gives a file:
+
+```sh
+mdls -name kMDItemContentType ~/Downloads/file.rar
+```
+
+`scripts/verify-document-icons.py` allows only these reviewed alternates.
+
 ## Finder limitations
 
 * Finder uses a document-type icon only when Arkiv is the default app for that
-  type (Get Info → Open with → Change All), because Arkiv only imports these
+  type ([Settings → Default App](settings.md#default-app), or Get Info → Open with →
+  Change All), because Arkiv only imports these
   types and does not own them. Another app's icon, a custom icon on the file, or
   a Quick Look thumbnail can take precedence.
 * Finder types a file by its last extension, so `name.tar.gz` gets the GZIP icon
@@ -115,7 +138,7 @@ the file.
 * Whether a Finder relaunch changes the result. This is optional and only by
   the user's choice; Arkiv never does it.
 
-Arkiv will not reset caches, change default applications, modify users'
+Arkiv will not reset caches, change default applications unasked, modify users'
 archives or register generic numeric extensions to work around this.
 
 ## TAR.XZ and imported-type investigation
@@ -139,8 +162,8 @@ archives or register generic numeric extensions to work around this.
 Finder therefore draws Archive Utility's XZ icon. It is not a missing resource
 or a UTI mismatch. **To check it on your Mac:**
 `swift scripts/diagnose-document-icon-coverage.swift --file ~/Downloads/Sparkle-2.10.0.tar.xz`
-prints the default app for the file. **To change it:** Get Info → Open with →
-Arkiv → Change All. Finder then shows the Seal Dark XZ icon for every `.xz` and
+prints the default app for the file. **To change it:** Settings → Default App → XZ →
+Set as Default, or Get Info → Open with → Arkiv → Change All. Finder then shows the Seal Dark XZ icon for every `.xz` and
 `.tar.xz`. A Sparkle update keeps the same bundle identifier and document types,
 so it does not change which app is the default.
 
