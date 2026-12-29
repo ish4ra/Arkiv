@@ -2,8 +2,11 @@
 import hashlib
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
+import tempfile
+import time
 import xml.etree.ElementTree as ET
 
 FEED = 'https://raw.githubusercontent.com/ish4ra/Arkiv/updates/appcast.xml'
@@ -137,7 +140,7 @@ def build_release_notes(version, commit_sha, digests, repo='ish4ra/Arkiv'):
         '',
         '## Signing & Privacy',
         '- **Signing:** Ad-hoc signed, **not notarized** (no paid Apple Developer membership yet). In-app Sparkle updates are separately verified with this project\'s EdDSA key.',
-        f'- **Privacy:** No accounts, no telemetry, no background services. See [PRIVACY.md](https://github.com/{repo}/blob/{commit_sha}/PRIVACY.md).',
+        f'- **Privacy:** No accounts, no telemetry, no background services. While open, Arkiv checks for updates at most once every 24 hours; turn this off in **Settings → Updates**. See [PRIVACY.md](https://github.com/{repo}/blob/{commit_sha}/PRIVACY.md).',
         f'- **Security:** Report vulnerabilities privately via [SECURITY.md](https://github.com/{repo}/blob/{commit_sha}/SECURITY.md).',
         '',
         '## Licence & Source',
@@ -189,3 +192,123 @@ def publish_transaction(create_payload, verify_payload, advance_feed, migrate_le
     advance_feed()
     verify_feed()
     migrate_legacy()
+
+
+README_REPO = 'https://github.com/ish4ra/Arkiv/releases'
+# Every build-specific link the README must contain, and exactly how often. A
+# README restructured without updating this table is refused, never half-updated.
+README_LINKS = {
+    f'{README_REPO}/download/dev-{{}}/Arkiv-universal.dmg': 3,  # hero, install section, table
+    f'{README_REPO}/download/dev-{{}}/Arkiv-arm64.dmg': 3,  # hero, install section, table
+    f'{README_REPO}/download/dev-{{}}/Arkiv-universal.zip': 1,  # table
+    f'{README_REPO}/tag/dev-{{}}': 2,  # release notes, checksum instructions
+    'Release notes &amp; SHA-256 checksums (build {})': 1,
+}
+README_ASSETS = ('Arkiv-universal.dmg', 'Arkiv-arm64.dmg', 'Arkiv-universal.zip')
+
+
+def _readme_pattern(template):
+    before, after = template.split('{}')
+    # A link must end at its delimiter: "...dmg.old" or "dev-1-beta" is malformed.
+    end = r'(?=["\')])' if template.startswith('https://') else ''
+    return re.compile(f'({re.escape(before)})([1-9][0-9]*)({re.escape(after)}){end}')
+
+
+def readme_build(text):
+    """The one build all README download links point to; raises if any link is missing, malformed or different."""
+    builds = set()
+    links = 0
+    for template, expected in README_LINKS.items():
+        found = [match.group(2) for match in _readme_pattern(template).finditer(text)]
+        if len(found) != expected:
+            raise ValueError(f'README: expected {expected} of "{template.format("<build>")}", found {len(found)}')
+        builds.update(found)
+        if template.startswith('https://'):
+            links += expected
+    if len(re.findall(r'releases/(?:download|tag)/dev-', text)) != links:
+        raise ValueError('README contains an unrecognised build download or release link')
+    if len(builds) != 1:
+        raise ValueError(f'README links point to different builds: {", ".join(sorted(builds))}')
+    return int(builds.pop())
+
+
+def update_readme(text, version):
+    """Point the active download links at dev-<version>. Historical build numbers are never matched."""
+    if not re.fullmatch(r'[1-9][0-9]*', version):
+        raise ValueError('Invalid README build version')
+    current = readme_build(text)
+    if int(version) < current:
+        raise ValueError(f'Refusing to downgrade README links from dev-{current} to dev-{version}')
+    for template in README_LINKS:
+        text = _readme_pattern(template).sub(lambda match: match.group(1) + version + match.group(3), text)
+    if readme_build(text) != int(version):
+        raise ValueError('README links were not updated consistently')
+    return text
+
+
+class ReadmeBranch:
+    """Commits only README.md on top of the latest main, without touching the checkout.
+
+    Pushes are ordinary fast-forwards. A concurrent push to main is rejected by
+    Git; the update is then rebuilt on the new main. Never force-pushes.
+    """
+    NAME, EMAIL = 'Ishara Lakshan', 'ishara@tuta.io'
+
+    def __init__(self, cwd, attempts=3, wait=lambda: time.sleep(5)):
+        self.cwd, self.attempts, self.wait = cwd, attempts, wait
+
+    def git(self, *args, input=None, **extra):
+        env = dict(os.environ, GIT_AUTHOR_NAME=self.NAME, GIT_AUTHOR_EMAIL=self.EMAIL,
+                   GIT_COMMITTER_NAME=self.NAME, GIT_COMMITTER_EMAIL=self.EMAIL, **extra)
+        return subprocess.check_output(['git', *args], cwd=self.cwd, input=input, env=env)
+
+    def commit(self, version):
+        """Build the commit on the latest main. Returns None if main is already up to date."""
+        self.git('fetch', '--no-tags', 'origin', 'refs/heads/main')
+        parent = self.git('rev-parse', 'FETCH_HEAD').decode().strip()
+        if not self.git('ls-tree', parent, '--', 'README.md').startswith(b'100644 blob '):
+            raise ValueError('README.md is not a regular file on main')
+        old = self.git('show', parent + ':README.md')
+        new = update_readme(old.decode('utf-8'), version).encode('utf-8')
+        if new == old:
+            return None
+        blob = self.git('hash-object', '-w', '--stdin', input=new).decode().strip()
+        with tempfile.TemporaryDirectory() as folder:
+            index = {'GIT_INDEX_FILE': str(Path(folder) / 'index')}
+            self.git('read-tree', parent, **index)
+            self.git('update-index', '--cacheinfo', f'100644,{blob},README.md', **index)
+            tree = self.git('write-tree', **index).decode().strip()
+        if self.git('diff-tree', '-r', '--name-only', parent, tree).decode().split() != ['README.md']:
+            raise ValueError('Refusing a README update that changes other files')
+        message = f'Update README download links to dev-{version}\n'.encode()
+        return self.git('commit-tree', tree, '-p', parent, input=message).decode().strip()
+
+    def publish(self, version):
+        """Returns the pushed commit, or None if main already points to this build."""
+        for attempt in range(1, self.attempts + 1):
+            try:
+                commit = self.commit(version)
+                if commit:
+                    self.git('push', 'origin', commit + ':refs/heads/main')
+                return commit
+            except subprocess.CalledProcessError:
+                # Main advanced, or a network failure. Validation errors are not retried.
+                if attempt == self.attempts:
+                    raise
+                self.wait()
+
+
+def refresh_readme_links(branch, version, assets):
+    """Update the README after a verified publication. Never fails that publication."""
+    try:
+        missing = [name for name in README_ASSETS if name not in assets]
+        if missing:
+            raise ValueError('release has no ' + ', '.join(missing))
+        commit = branch.publish(version)
+    except Exception as error:  # The release and feed are already live and verified.
+        reason = ' '.join(str(error).split())
+        print(f'::warning::dev-{version} is published, but the README download links on main were not updated: '
+              f'{reason}. Update them by hand (docs/release.md).')
+        return False
+    print(f'README download links updated in {commit}' if commit else f'README already points to dev-{version}')
+    return True

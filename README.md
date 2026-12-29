@@ -12,9 +12,9 @@ Browse an archive like a folder, take only what you need, and create, verify and
 
 <br>
 
-<a href="https://github.com/ish4ra/Arkiv/releases/download/dev-37101/Arkiv-universal.dmg"><img src="docs/media/download-universal.svg" height="54" alt="Download for macOS — Universal DMG (Apple Silicon &amp; Intel)"></a>
+<a href="https://github.com/ish4ra/Arkiv/releases/download/dev-39101/Arkiv-universal.dmg"><img src="docs/media/download-universal.svg" height="54" alt="Download for macOS — Universal DMG (Apple Silicon &amp; Intel)"></a>
 &nbsp;
-<a href="https://github.com/ish4ra/Arkiv/releases/download/dev-37101/Arkiv-arm64.dmg"><img src="docs/media/download-arm64.svg" height="54" alt="Download for Apple Silicon — arm64 DMG (M1 / M2 / M3 / M4)"></a>
+<a href="https://github.com/ish4ra/Arkiv/releases/download/dev-39101/Arkiv-arm64.dmg"><img src="docs/media/download-arm64.svg" height="54" alt="Download for Apple Silicon — arm64 DMG (M1 / M2 / M3 / M4)"></a>
 
 <br>
 
@@ -83,7 +83,7 @@ An Arkiv submenu to extract, test and compress, with Services as a fallback.
 <td valign="top">
 
 **Signed in-app updates**<br>
-Sparkle verifies every update's EdDSA signature and always asks before installing.
+Arkiv tells you when a new build is out. Sparkle verifies its EdDSA signature and always asks before installing.
 
 </td>
 <td valign="top">
@@ -175,30 +175,30 @@ A format is listed only once automated fixture tests pass. Recognising an extens
 ## Download and install
 
 <p align="center">
-<a href="https://github.com/ish4ra/Arkiv/releases/download/dev-37101/Arkiv-universal.dmg"><img src="docs/media/download-universal.svg" height="52" alt="Download for macOS — Universal DMG (Apple Silicon &amp; Intel)"></a>
+<a href="https://github.com/ish4ra/Arkiv/releases/download/dev-39101/Arkiv-universal.dmg"><img src="docs/media/download-universal.svg" height="52" alt="Download for macOS — Universal DMG (Apple Silicon &amp; Intel)"></a>
 &nbsp;
-<a href="https://github.com/ish4ra/Arkiv/releases/download/dev-37101/Arkiv-arm64.dmg"><img src="docs/media/download-arm64.svg" height="52" alt="Download for Apple Silicon — arm64 DMG (M1 / M2 / M3 / M4)"></a>
-<br><sub><a href="https://github.com/ish4ra/Arkiv/releases/tag/dev-37101">Release notes &amp; SHA-256 checksums (build 37101)</a> &nbsp;·&nbsp; <a href="https://github.com/ish4ra/Arkiv/releases?q=Arkiv+Development&amp;expanded=true">All Arkiv application builds, newest first</a> (excludes document icon theme packs)</sub>
+<a href="https://github.com/ish4ra/Arkiv/releases/download/dev-39101/Arkiv-arm64.dmg"><img src="docs/media/download-arm64.svg" height="52" alt="Download for Apple Silicon — arm64 DMG (M1 / M2 / M3 / M4)"></a>
+<br><sub><a href="https://github.com/ish4ra/Arkiv/releases/tag/dev-39101">Release notes &amp; SHA-256 checksums (build 39101)</a> &nbsp;·&nbsp; <a href="https://github.com/ish4ra/Arkiv/releases?q=Arkiv+Development&amp;expanded=true">All Arkiv application builds, newest first</a> (excludes document icon theme packs)</sub>
 </p>
 
 There is no stable release yet. **Universal** builds run natively on both Apple Silicon and Intel Macs; **arm64** builds are smaller and run on Apple Silicon (M1–M4) only.
 
 | Option | Best for | Direct download |
 | --- | --- | --- |
-| **Universal DMG** (Apple Silicon & Intel) | Recommended one-click installer for any supported Mac; no GitHub account needed | [**`Arkiv-universal.dmg`**](https://github.com/ish4ra/Arkiv/releases/download/dev-37101/Arkiv-universal.dmg) |
-| **Apple Silicon DMG** (`arm64`) | Smaller native installer for M1 / M2 / M3 / M4 Macs only | [**`Arkiv-arm64.dmg`**](https://github.com/ish4ra/Arkiv/releases/download/dev-37101/Arkiv-arm64.dmg) |
-| **Universal ZIP** | Prefer unzipping directly instead of mounting a DMG | [**`Arkiv-universal.zip`**](https://github.com/ish4ra/Arkiv/releases/download/dev-37101/Arkiv-universal.zip) |
-| **In-app updates** | Staying current after the first install | **Arkiv → Check for Updates…** |
+| **Universal DMG** (Apple Silicon & Intel) | Recommended one-click installer for any supported Mac; no GitHub account needed | [**`Arkiv-universal.dmg`**](https://github.com/ish4ra/Arkiv/releases/download/dev-39101/Arkiv-universal.dmg) |
+| **Apple Silicon DMG** (`arm64`) | Smaller native installer for M1 / M2 / M3 / M4 Macs only | [**`Arkiv-arm64.dmg`**](https://github.com/ish4ra/Arkiv/releases/download/dev-39101/Arkiv-arm64.dmg) |
+| **Universal ZIP** | Prefer unzipping directly instead of mounting a DMG | [**`Arkiv-universal.zip`**](https://github.com/ish4ra/Arkiv/releases/download/dev-39101/Arkiv-universal.zip) |
+| **In-app updates** | Staying current after the first install | Offered when a new build is out, or **Arkiv → Check for Updates…** |
 
 The full Releases page also lists document icon theme packs (`document-icon-themes-v*`). Those are not Arkiv builds and cannot be installed as an app: choose a release named **Arkiv Development** (tag `dev-<build>`), or use the links above. GitHub's generic “latest release” link is not used because every Arkiv build is a prerelease. How these links are kept current: [download links](docs/release.md#download-links).
 
 **First installation**
 
-1. Optionally check the download: the [release page](https://github.com/ish4ra/Arkiv/releases/tag/dev-37101) shows a SHA-256 digest next to each file; compare it with `shasum -a 256 ~/Downloads/Arkiv-universal.dmg` (or `Arkiv-arm64.dmg` / `Arkiv-universal.zip`).
+1. Optionally check the download: the [release page](https://github.com/ish4ra/Arkiv/releases/tag/dev-39101) shows a SHA-256 digest next to each file; compare it with `shasum -a 256 ~/Downloads/Arkiv-universal.dmg` (or `Arkiv-arm64.dmg` / `Arkiv-universal.zip`).
 2. Open the `.dmg` (or unzip the `.zip`) and drag **Arkiv.app** to **Applications**, then open it from there.
 3. These builds are ad-hoc signed, not Developer ID signed, and **not notarized**, so macOS may say it could not verify Arkiv. If you trust this repository, try to open Arkiv once, then choose **System Settings → Privacy & Security → Open Anyway**. Do not disable Gatekeeper globally. See [signing, notarization and Gatekeeper](docs/release.md#signing-notarization-and-gatekeeper).
 
-**Updates:** after that, **Check for Updates…** downloads the newest `Arkiv-universal.zip` and installs it only after Sparkle verifies its EdDSA signature against the key built into Arkiv, and only with your confirmation. This proves an update came from this project; it is not Apple notarization. See [development updates](docs/updates.md).
+**Updates:** after that, Arkiv checks for a newer build at most once every 24 hours while you have it open, and offers it with **Install Update**, **Remind Me Later** and **Skip This Version**. Turn this off in **Settings → Updates**; **Check for Updates…** always works. The newest `Arkiv-universal.zip` is downloaded only with your confirmation, and installed only after Sparkle verifies its EdDSA signature against the key built into Arkiv. This proves an update came from this project; it is not Apple notarization. See [development updates](docs/updates.md).
 
 ## Safety and privacy
 
@@ -208,7 +208,7 @@ The full Releases page also lists document icon theme packs (`document-icon-them
 - **Bounded resources.** Extraction is capped at 100,000 entries and 20 GiB of output.
 - **Passwords are never stored**, logged or passed through URLs. Opening an encrypted archive decodes it to a private temporary file that is deleted on normal cleanup; a crash can leave it behind, and deletion is not secure erasure.
 - **No account, telemetry or background service.** Arkiv contacts the network only for:
-  - **Updates:** Sparkle's update checks (on request, or on a schedule only if you allow it) and update downloads.
+  - **Updates:** Sparkle's update checks (on request, and automatically at most once every 24 hours while Arkiv is open, unless you turn that off in **Settings → Updates**) and update downloads, only when you accept one.
   - **Document icon themes:** the signed theme catalogue, requested only while **Settings → Document Icons** is shown or when you choose Refresh Catalogue; preview images for the theme you are viewing (never for the whole list); and a theme pack, only when you click Download. Installed themes work offline.
 
 These protections have known limits. For example, the Finder extension's handoff does not authenticate its sender, and extended attributes and timestamps are not restored. See [security and known limits](docs/security.md). Exactly which requests Arkiv makes, and to which hosts, is listed in [PRIVACY.md](PRIVACY.md); to report a vulnerability privately, see [SECURITY.md](SECURITY.md).

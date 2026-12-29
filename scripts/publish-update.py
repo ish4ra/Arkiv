@@ -7,11 +7,13 @@ import time
 from update_channel import (
     FEED,
     FeedBranch,
+    ReadmeBranch,
     build_release_notes,
     feed_state,
     legacy_needs_migration,
     migrate_if_needed,
     publish_transaction,
+    refresh_readme_links,
     require_newer,
     sha256_file,
     stage_release_dmgs,
@@ -168,3 +170,5 @@ publish_transaction(create_payload, verify_payload,
                     lambda: branch.advance(feed.read_bytes(), current[0] if current else None),
                     lambda: migrate_if_needed(needs_migration, migrate_legacy), verify_feed)
 print('Published and verified signed Universal development update ' + version + ' through atomic feed')
+# Only now is it safe to send README visitors to this build.
+refresh_readme_links(ReadmeBranch(Path.cwd()), version, release_digests)

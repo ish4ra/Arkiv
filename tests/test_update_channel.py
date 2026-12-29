@@ -1,4 +1,6 @@
 """Publication transactions use a real local Git remote; HTTP is injected."""
+import contextlib
+import io
 from pathlib import Path
 import runpy
 import subprocess
@@ -136,6 +138,183 @@ class ChannelTests(unittest.TestCase):
             (root / 'Arkiv-arm64-development.dmg').write_bytes(b'tampered')
             with self.assertRaises(ValueError):
                 self.api['stage_release_dmgs'](root)
+
+    # README download links
+
+    def readme(self, build='37101'):
+        """The real README, so a restructured page fails here and not after a release."""
+        text = (ROOT / 'README.md').read_text(encoding='utf-8')
+        return text.replace(f'dev-{self.api["readme_build"](text)}', f'dev-{build}').replace(
+            f'checksums (build {self.api["readme_build"](text)})', f'checksums (build {build})')
+
+    def test_readme_updates_every_active_link_and_no_history(self):
+        old = self.readme()
+        new = self.api['update_readme'](old, '40101')
+        base = 'https://github.com/ish4ra/Arkiv/releases'
+        for link, count in ((f'{base}/download/dev-40101/Arkiv-universal.dmg"', 2),
+                            (f'{base}/download/dev-40101/Arkiv-universal.dmg)', 1),
+                            (f'{base}/download/dev-40101/Arkiv-arm64.dmg"', 2),
+                            (f'{base}/download/dev-40101/Arkiv-arm64.dmg)', 1),
+                            (f'{base}/download/dev-40101/Arkiv-universal.zip)', 1),
+                            (f'{base}/tag/dev-40101"', 1), (f'{base}/tag/dev-40101)', 1),
+                            ('checksums (build 40101)', 1)):
+            self.assertEqual(new.count(link), count, link)
+        self.assertNotIn('37101', new)
+        for historical in ('Since build 35301 (Public Beta 1)', 'Public Beta 1 (build 35301)',
+                           'development builds after 35301', 'development build 30701'):
+            self.assertIn(historical, new)
+        changed = [(a, b) for a, b in zip(old.split('\n'), new.split('\n')) if a != b]
+        self.assertEqual(len(changed), 9)
+        self.assertEqual(len(old), len(new))
+        for before, after in changed:
+            self.assertEqual(before.replace('37101', '40101'), after)
+
+    def test_readme_does_not_touch_the_same_number_elsewhere(self):
+        text = self.readme() + '\nThe old build 37101 (dev-37101) fixed a bug.\n'
+        self.assertTrue(self.api['update_readme'](text, '40101').endswith(
+            '\nThe old build 37101 (dev-37101) fixed a bug.\n'))
+
+    def test_readme_update_is_idempotent_and_never_downgrades(self):
+        text = self.readme('40101')
+        self.assertEqual(self.api['update_readme'](text, '40101'), text)
+        for older in ('40100', '9999'):
+            with self.assertRaisesRegex(ValueError, 'downgrade'):
+                self.api['update_readme'](text, older)
+        for invalid in ('', 'abc', '-1', '4.5', '040102', '４０１０２', '40102\n'):
+            with self.assertRaises(ValueError):
+                self.api['update_readme'](text, invalid)
+
+    def test_readme_rejects_missing_malformed_or_inconsistent_links(self):
+        text = self.readme()
+        link = 'https://github.com/ish4ra/Arkiv/releases/download/dev-37101/'
+        broken = {
+            'missing link': text.replace(link + 'Arkiv-universal.zip', 'https://example.invalid/'),
+            'missing hero link': text.replace(link + 'Arkiv-arm64.dmg', '#', 1),
+            'renamed asset': text.replace('Arkiv-universal.zip)', 'Arkiv-universal.zip.old)'),
+            'non-numeric build': text.replace('dev-37101/Arkiv-arm64.dmg', 'dev-latest/Arkiv-arm64.dmg', 1),
+            'mixed builds': text.replace('dev-37101/Arkiv-arm64.dmg', 'dev-37701/Arkiv-arm64.dmg', 1),
+            'missing label': text.replace('(build 37101)', ''),
+            'unexpected extra link': text + f'\n[x]({link}Arkiv-universal.zip)\n',
+            'unknown asset': text + f'\n[x]({link}Other.pkg)\n',
+            'empty': '',
+        }
+        for name, value in broken.items():
+            with self.subTest(name):
+                self.assertNotEqual(value, text)
+                with self.assertRaises(ValueError):
+                    self.api['update_readme'](value, '40101')
+
+    def readme_remote(self, folder, text):
+        """A real bare remote with main, plus separate publisher and maintainer clones."""
+        root = Path(folder)
+        def git(*args, cwd=root):
+            return subprocess.check_output(['git', *args], cwd=cwd, stderr=subprocess.DEVNULL).decode().strip()
+        git('init', '--bare', '--initial-branch=main', 'remote.git')
+        git('clone', 'remote.git', 'maintainer')
+        maintainer = root / 'maintainer'
+        git('checkout', '-B', 'main', cwd=maintainer)
+        git('config', 'user.name', 'Maintainer', cwd=maintainer)
+        git('config', 'user.email', 'maintainer@example.invalid', cwd=maintainer)
+        (maintainer / 'README.md').write_text(text, encoding='utf-8')
+        (maintainer / 'script.sh').write_text('#!/bin/sh\n')
+        (maintainer / 'script.sh').chmod(0o755)
+        git('add', '.', cwd=maintainer)
+        git('commit', '-m', 'Initial', cwd=maintainer)
+        git('push', 'origin', 'main', cwd=maintainer)
+        # Like actions/checkout: shallow, and with a conflicting bot identity configured.
+        git('clone', '--depth=1', (root / 'remote.git').as_uri(), 'publisher')
+        git('config', 'user.name', 'github-actions[bot]', cwd=root / 'publisher')
+        git('config', 'user.email', 'bot@example.invalid', cwd=root / 'publisher')
+        return git, root / 'remote.git', maintainer, root / 'publisher'
+
+    def advance(self, git, maintainer, name):
+        (maintainer / name).write_text(name)
+        git('add', '.', cwd=maintainer)
+        git('commit', '-m', name, cwd=maintainer)
+        git('push', 'origin', 'main', cwd=maintainer)
+        return git('rev-parse', 'HEAD', cwd=maintainer)
+
+    def test_readme_push_is_an_owner_authored_fast_forward(self):
+        with tempfile.TemporaryDirectory() as folder:
+            git, remote, maintainer, publisher = self.readme_remote(folder, self.readme())
+            # Main moved on while the build ran: the update goes on top of it.
+            parent = self.advance(git, maintainer, 'concurrent.txt')
+            checkout = git('rev-parse', 'HEAD', cwd=publisher)
+            branch = self.api['ReadmeBranch'](publisher, wait=lambda: None)
+            commit = branch.publish('40101')
+            self.assertEqual(git('rev-parse', 'main', cwd=remote), commit)
+            self.assertEqual(git('rev-parse', commit + '^@', cwd=remote), parent)
+            self.assertEqual(git('log', '-1', '--format=%an <%ae>|%cn <%ce>|%B', commit, cwd=remote),
+                'Ishara Lakshan <ishara@tuta.io>|Ishara Lakshan <ishara@tuta.io>|Update README download links to dev-40101')
+            self.assertEqual(git('diff', '--name-status', parent, commit, cwd=remote), 'M\tREADME.md')
+            self.assertEqual(git('show', commit + ':README.md', cwd=remote),
+                             self.api['update_readme'](self.readme(), '40101').strip())
+            self.assertTrue(git('ls-tree', commit, 'script.sh', cwd=remote).startswith('100755'))
+            self.assertEqual(git('rev-parse', 'HEAD', cwd=publisher), checkout)
+            self.assertEqual(git('status', '--porcelain', cwd=publisher), '')
+            # Same build again: no empty commit. Older build: refused.
+            self.assertIsNone(branch.publish('40101'))
+            with self.assertRaisesRegex(ValueError, 'downgrade'):
+                branch.publish('40001')
+            self.assertEqual(git('rev-parse', 'main', cwd=remote), commit)
+
+    def test_readme_push_race_is_retried_on_the_new_main(self):
+        with tempfile.TemporaryDirectory() as folder:
+            git, remote, maintainer, publisher = self.readme_remote(folder, self.readme())
+            test, raced, waits = self, [], []
+            class Racing(self.api['ReadmeBranch']):
+                def commit(self, version):
+                    commit = super().commit(version)
+                    if not raced:  # Another push lands between our fetch and push.
+                        raced.append(test.advance(git, maintainer, 'race.txt'))
+                    return commit
+            commit = Racing(publisher, wait=lambda: waits.append(1)).publish('40101')
+            self.assertEqual(waits, [1])
+            self.assertEqual(git('rev-parse', 'main', cwd=remote), commit)
+            self.assertEqual(git('rev-parse', commit + '^', cwd=remote), raced[0])
+
+    def test_readme_failure_only_warns(self):
+        with tempfile.TemporaryDirectory() as folder:
+            git, remote, _, publisher = self.readme_remote(folder, self.readme())
+            hook = remote / 'hooks/pre-receive'  # Like a branch rule rejecting the push.
+            hook.write_text('#!/bin/sh\nexit 1\n')
+            hook.chmod(0o755)
+            before, waits = git('rev-parse', 'main', cwd=remote), []
+            branch = self.api['ReadmeBranch'](publisher, wait=lambda: waits.append(1))
+            assets = dict.fromkeys(self.api['README_ASSETS'], 'digest')
+            def refresh(version, assets):
+                output = io.StringIO()
+                with contextlib.redirect_stdout(output):
+                    result = self.api['refresh_readme_links'](branch, version, assets)
+                return result, output.getvalue()
+            for version, available, reason in (('40101', assets, 'push'), ('30001', assets, 'downgrade'),
+                                               ('40101', {'Arkiv-universal.zip': 'digest'}, 'Arkiv-arm64.dmg')):
+                result, output = refresh(version, available)
+                self.assertFalse(result)
+                self.assertTrue(output.startswith('::warning::'))
+                self.assertEqual(output.count('\n'), 1)
+                self.assertIn(reason, output)
+            self.assertEqual(waits, [1, 1])
+            self.assertEqual(git('rev-parse', 'main', cwd=remote), before)
+            hook.unlink()
+            self.assertTrue(refresh('40101', assets)[0])
+            self.assertTrue(refresh('40101', assets)[0])
+
+    def test_readme_is_updated_only_after_verified_publication(self):
+        publisher = (ROOT / 'scripts/publish-update.py').read_text(encoding='utf-8')
+        self.assertLess(publisher.index('\npublish_transaction('), publisher.index('\nrefresh_readme_links('))
+
+    def test_readme_commit_cannot_start_a_workflow_loop(self):
+        # GITHUB_TOKEN pushes start no workflows; the path filters hold for any other token too.
+        workflows = ROOT / '.github/workflows'
+        self.assertIn("paths-ignore:\n      - 'README.md'\n", (workflows / 'macos.yml').read_text(encoding='utf-8'))
+        for path in workflows.glob('*.yml'):
+            text = path.read_text(encoding='utf-8')
+            if '\n  push:' in text and path.name != 'macos.yml':
+                push = text.split('\n  push:', 1)[1].split('\n  pull_request:', 1)[0]
+                self.assertIn('paths:', push, path.name)
+                self.assertNotIn('README', push, path.name)
+                self.assertNotIn("'**", push, path.name)
 
 
 if __name__ == '__main__': unittest.main()

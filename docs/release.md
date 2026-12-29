@@ -30,7 +30,7 @@ separate prereleases named **Arkiv document icon themes _N_** with tag
 
 | Link | Behaviour | Maintenance |
 | --- | --- | --- |
-| `https://github.com/ish4ra/Arkiv/releases/tag/dev-<build>` (README button) | Exactly one verified, published build | Update the README button when a build is accepted for users (currently `dev-35301`, Public Beta 1) |
+| `https://github.com/ish4ra/Arkiv/releases/tag/dev-<build>` and `releases/download/dev-<build>/…` (README buttons, table and checksum links) | Exactly one verified, published build (`dev-39101` when this was written) | Updated on `main` by the publisher after each published build |
 | `https://github.com/ish4ra/Arkiv/releases?q=Arkiv+Development&expanded=true` | GitHub's public release search: application builds only, newest first; drafts never appear; no login | None |
 | `https://github.com/ish4ra/Arkiv/releases/latest` | **Not used.** GitHub's "latest" ignores prereleases, so it returns 404 for Arkiv; theme releases would also compete if one were ever made a full release | — |
 | Sparkle feed (`updates` branch) | In-app updates; unchanged | Published by the release workflow |
@@ -41,15 +41,28 @@ index, so a brand-new release can take a short time to appear, and the
 behaviour is GitHub's, not a documented API. That is why the README also
 keeps an explicit, verified build link.
 
-**Proposed automatic option (not implemented).** The existing publish job
+**Automatic README links.** After `publish-update.py` has verified the new
+release and the public Sparkle feed, it commits a changed `README.md` to `main`
+(“Update README download links to dev-<build>”, authored as the maintainer).
+Only the active links and the “(build …)” label beside them change; other build
+numbers are history and stay. The update is strict: `README_LINKS` in
+`scripts/update_channel.py` lists every link and how often it occurs, and a
+missing, malformed, extra or inconsistent link stops it. It never moves to an
+older build, never force-pushes, and is rebuilt on the latest `main` (three
+attempts) if someone else pushed meanwhile. If it still fails, the job shows a
+warning and the published release and feed stand; edit the links by hand. When
+you change the README's download links, update `README_LINKS` too;
+`tests/test_update_channel.py` checks the real README. The commit starts no
+workflow: `GITHUB_TOKEN` pushes never do, and `macos.yml` ignores `README.md`.
+
+**Alternative (not implemented).** The existing publish job
 already writes the signed appcast to the `updates` branch after a build is
 published, so the newest application build is known at that moment. The same
 job could also write a small static `latest.html` (a plain link to that
 release, no scripts or tracking) to the `updates` branch, served by free
 GitHub Pages, giving one permanent URL that can only ever point at a
 published, Sparkle-signed build. It needs Pages enabled on that branch and a
-few lines in the publisher, so it is left for a separate change rather than
-the redesign pull request. A moving Git tag (such as `latest-development`)
+few lines in the publisher. A moving Git tag (such as `latest-development`)
 is rejected: it would rewrite a tag on every release.
 
 ## Signing, notarization, and Gatekeeper
@@ -131,7 +144,9 @@ The corrected file-Service registration is in app build **2**. It uses `NSSendFi
 
 See [updates.md](updates.md) for one-time EdDSA key setup and in-app update testing.
 The existing arm64 and Universal DMGs remain the bootstrap installation; after
-installing a key-configured build, use **Arkiv → Check for Updates…**. CI assigns
+installing a key-configured build, Arkiv offers newer builds itself (checking at
+most once every 24 hours, unless turned off in Settings → Updates) or on request
+through **Arkiv → Check for Updates…**. It never installs silently. CI assigns
 monotonically increasing development build numbers and publishes signed Universal
 updates only when both key settings are configured and all matrix jobs pass.
 Only development prereleases are published, never stable production releases.
