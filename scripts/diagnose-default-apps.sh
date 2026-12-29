@@ -14,8 +14,9 @@ app=$(cd "$1" && pwd)
 root=$(cd "$(dirname "$0")/.." && pwd)
 work=$(mktemp -d)
 lsregister=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
-# Launch Services marks each type record as trusted or not, so the stub is signed
-# (ad hoc) and lives where apps live, not in a temporary folder.
+# Launch Services marks each type record as trusted or not. An archiver somebody
+# installed and opened is trusted, so the stub is signed (ad hoc), lives where apps
+# live and is registered with the flags Xcode uses for the apps it builds.
 other="$HOME/Applications/Arkiv CI Other Archiver $$.app"
 rar_type=com.example.other-archiver.rar
 tool="$work/default-apps"
@@ -31,6 +32,10 @@ cleanup() {
   rm -rf "$work"
 }
 trap cleanup EXIT
+
+register() { "$lsregister" -f "$1"; }
+register_trusted() { "$lsregister" -f -R -trusted "$1"; }
+unregister_both() { "$lsregister" -u "$app" || true; "$lsregister" -u "$other" || true; }
 
 rar_records() {
   echo '-- What Launch Services recorded for .rar'
@@ -84,20 +89,23 @@ cat > "$other/Contents/Info.plist" <<PLIST
 PLIST
 plutil -lint "$other/Contents/Info.plist"
 codesign --force --sign - "$other"
-"$lsregister" -f "$other"
-if ! stub_owns_rar; then
+taken=false
+for attempt in 1 2 3; do
+  case $attempt in
+    1) echo '-- Stub trusted, Arkiv as it is'
+       register_trusted "$other" ;;
+    2) echo '-- Both registered again as trusted, stub first'
+       unregister_both; register_trusted "$other"; register_trusted "$app" ;;
+    3) echo '-- Stub trusted, Arkiv only registered: a fresh Arkiv beside an archiver already in use'
+       unregister_both; register_trusted "$other"; register "$app" ;;
+  esac
+  if stub_owns_rar; then taken=true; fi
   rar_records
-  echo '-- Registering the stub first and Arkiv second, like a Mac that already had another archiver'
-  "$lsregister" -u "$app" || true
-  "$lsregister" -u "$other" || true
-  "$lsregister" -f "$other"
-  "$lsregister" -f "$app"
-  if ! stub_owns_rar; then
-    rar_records
-    echo 'The stub archiver did not take .rar over, so this case was not exercised.'; exit 1
-  fi
+  if $taken; then break; fi
+done
+if ! $taken; then
+  echo 'The stub archiver did not take .rar over, so this case was not exercised.'; exit 1
 fi
-rar_records
 "$tool" set "$app"
 "$tool" verify "$app" "$rar_type"
 echo 'Verified: Arkiv becomes and stays the default for all 11 formats, including a competing .rar type.'
