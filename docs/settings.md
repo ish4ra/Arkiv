@@ -122,13 +122,16 @@ catalogue is requested only then or on Refresh Catalogue. Details:
 Arkiv's version and build (from the installed bundle), **Check for Updates…**
 and **Check for updates automatically**. Sparkle owns transport, consent,
 scheduling, persistence and signature verification; the checkbox changes
-Sparkle's own preference and does not enable automatic installation. It is
+Sparkle's own preference and does not enable automatic installation. It is on
+by default: at most one check every 24 hours, only in interactive sessions
+([details](updates.md#automatic-checks)). Turning it off is permanent until you
+turn it on again. It is
 unavailable in builds without a configured update public key, where Check for
 Updates explains the limitation.
 
 Opening Settings is interactive and starts the existing updater if necessary.
 Quiet Finder operations alone still do not start it. Settings makes no network
-requests of its own.
+requests of its own, but starting the updater may run a due automatic check.
 
 ## Preferences and migration
 

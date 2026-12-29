@@ -49,6 +49,7 @@ Only possible after the redesign is merged and published as a `dev-<build>`.
 | From installed **30701**: Arkiv → Check for Updates offers the new build; install; relaunch shows the new build in Settings → Updates | Appcast generation and EdDSA signature validated on CI | Owner-reported pass on an M1 Mac, build 35301 (2026-12-12) |
 | Preferences survive the update: 30701's appearance choice, column widths, Open Recent, selected theme | Migration tests (`AppPreferencesTests`) | Owner-reported pass on an M1 Mac, build 35301 (2026-12-12): preferences and themes kept |
 | Automatic-check checkbox in Settings → Updates matches the app menu item | `SettingsTests` | not yet performed |
+| [Automatic update window](updates.md#automatic-update-window): appears once when due; Remind Me Later, Skip This Version, opt-out, waiting for archive work and Finder setup, silent when offline | Defaults, opt-out persistence and deferral rules (`test_updates.py`, `UpdateControllerTests`); not Sparkle's real window | not yet performed |
 
 ## 2. Welcome window and recent archives
 

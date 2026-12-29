@@ -14,11 +14,19 @@ Nothing else is sent: no identifiers, no system profile, no usage data.
 
 | When | Request |
 | --- | --- |
-| You choose **Arkiv → Check for Updates…**, or automatic checks are on (Sparkle asks before turning them on; change it under **Settings → Updates**) | `GET https://raw.githubusercontent.com/ish4ra/Arkiv/updates/appcast.xml` |
+| You choose **Arkiv → Check for Updates…**, or an automatic check is due (see below) | `GET https://raw.githubusercontent.com/ish4ra/Arkiv/updates/appcast.xml` |
 | You accept an offered update | `GET https://github.com/ish4ra/Arkiv/releases/download/dev-<build>/Arkiv-universal.zip`, redirected by GitHub to `objects.githubusercontent.com` or `release-assets.githubusercontent.com` |
 
-Updates are never installed automatically: Arkiv always asks first, and
-installs only after Sparkle verifies the update's EdDSA signature against the
+**Automatic checks are on by default**, at most once every 24 hours, and only
+once you use Arkiv itself: opening it, an archive or Settings. A launch made
+only for a Finder action or Service never checks. Turn them off with
+**Settings → Updates → Check for updates automatically** or **Arkiv →
+Automatically Check for Updates**; the choice is kept across updates, and a
+choice you made in an earlier build still applies. Earlier builds asked
+before turning automatic checks on.
+
+Updates are never downloaded or installed automatically: Arkiv always asks
+first, and installs only after Sparkle verifies the update's EdDSA signature against the
 key built into Arkiv. Sparkle's optional system profiling is not enabled.
 
 ## 2. Document icon themes (optional)

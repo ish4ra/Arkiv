@@ -165,7 +165,10 @@ Icons** (the theme gallery) and **Updates** (Sparkle). See
 
 ## Updates
 
-After installing once, use **Arkiv → Check for Updates…**. Sparkle installs an
+After installing once, Arkiv checks for a newer build at most once every 24 hours
+while you have it open, and offers it with **Install Update**, **Remind Me Later**
+and **Skip This Version**. Turn this off in **Settings → Updates**, or check at any
+time with **Arkiv → Check for Updates…**. Sparkle installs an
 update only after verifying its EdDSA signature, and always asks first. This
 proves the update came from this project's signing key; it is not Apple
 notarization. See [development updates](updates.md).

@@ -10,11 +10,46 @@ The original icon, engine, Finder Services and DMG workflow are unchanged.
 
 **Arkiv → Check for Updates…** uses `SPUStandardUpdaterController`: native version
 and release information, secure download, verification, installation and relaunch.
-On second launch Sparkle asks permission for background checks. **Automatically
-Check for Updates** changes that preference later. Download/install is always
+Automatic checks are on by default (see below). Download/install is always
 user-confirmed for this development channel; unattended installation is disabled.
-Finish or cancel archive operations before installing; Arkiv's existing termination
-veto remains in place while operations are running.
+If archive work is running when you choose to install and relaunch, the relaunch
+waits for it to end; Arkiv's termination veto also remains in place.
+
+### Automatic checks
+
+| Info.plist key | Value | Effect |
+| --- | --- | --- |
+| `SUEnableAutomaticChecks` | true | On by default, without Sparkle's permission prompt |
+| `SUScheduledCheckInterval` | 86400 | At most one automatic check every 24 hours |
+| `SUAllowsAutomaticUpdates` | false | Never downloads or installs without asking |
+
+**Settings → Updates → Check for updates automatically** and **Arkiv →
+Automatically Check for Updates** change Sparkle's own saved preference, which
+always takes precedence over the default. Anyone who declined or turned off
+automatic checks in an earlier build stays opted out.
+
+Sparkle starts only when Arkiv is used interactively. Launches made only for a
+Finder action or Service never start it. If 24 hours have passed since the last
+check, it checks then; while Arkiv stays open, it checks again daily.
+
+* **Nothing new, offline, or an unreachable or invalid feed:** an automatic check
+  shows nothing. Only **Check for Updates…** reports “up to date” or an error.
+* **A newer signed build:** Sparkle's window offers **Install Update**, **Remind
+  Me Later** and **Skip This Version**. Remind Me Later waits for the next daily
+  check, including across relaunches. Skip This Version hides that build until a
+  newer one ships; choosing **Check for Updates…** offers it again.
+* **Not at a bad moment:** `UpdateDeferral` holds the window while archive work, a
+  sheet or a dialog is active, and while the Finder Integration window is open, and
+  shows it afterwards. An update found while you are in the middle of using Arkiv,
+  or in another app, waits until you next switch to Arkiv. If you quit first, the
+  next daily check offers it again.
+
+Only the presentation is delayed, not the check: refusing a check through
+Sparkle's delegate would still use up the 24-hour interval. **Check for
+Updates…** never waits; it shows a held update at once.
+
+These defaults are part of the installed app. Builds up to 39101 do not contain
+them: there, automatic checks run only if you allowed them when Sparkle asked.
 
 Both ZIP and appcast are Ed25519/EdDSA-signed. The app requires verification before
 extraction and signed feeds, with no timeout fallback to accepting unsigned feeds.
@@ -98,10 +133,14 @@ The publisher verifies previous feed signatures and compares versions using the
 Git branch contents, avoiding stale CDN monotonicity decisions. Unexpected
 network/authentication errors, malformed metadata, non-increasing versions,
 unavailable or mismatched payloads, signature failures, unrelated branch files,
-and rejected Git pushes all fail closed. No force-push or branch deletion is
+and rejected Git pushes to the feed all fail closed. No force-push or branch deletion is
 used. Publishing remains serialized. CI fetches the public new feed and verifies
 its bytes, signature, version and immutable enclosure. Do not delete the updates
 branch, releases a feed references, reuse tags, or overwrite payloads.
+
+After the release and the public feed are verified, the publisher also points the
+README download links on `main` at the new build. See
+[download links](release.md#download-links).
 
 ### Migration from the release-asset feed
 
@@ -157,6 +196,42 @@ identify every arbitrary random seed, so never export one into the repository.
 5. Install a subsequent update. Verify Finder actions, Services, ZIP browsing and
    extraction, declining updates, background-check preferences, and offline
    recovery. Repeat on Intel with the Universal payload.
+
+### Automatic update window
+
+CI covers the settings, opt-out persistence and deferral rules, not Sparkle's
+real window. Use an installed build that contains the automatic-check defaults
+and is older than the newest published one. To make a check due without waiting
+a day, quit Arkiv and run:
+
+```sh
+defaults delete xyz.isharalakshan.arkiv SULastCheckTime
+```
+
+1. Open Arkiv. The update window appears with all three buttons, with no
+   permission prompt first.
+2. **Remind Me Later**, then quit and reopen several times: no window. Make a
+   check due again: it returns.
+3. **Skip This Version**, make a check due and reopen: no window. **Check for
+   Updates…** still offers the build. A later published build is offered again.
+4. Turn automatic checks off, make a check due and reopen: no window. The setting
+   is still off after quitting, and after installing an update manually.
+5. Make a check due, then open Arkiv by double-clicking a large archive and start
+   extracting at once: the window waits until the extraction and its result are done.
+6. Choose **Install Update**, start a long extraction before relaunching: the
+   relaunch waits for it.
+7. Make a check due and use only Finder's **Extract Here** with Arkiv closed: no
+   window, and Arkiv quits as usual.
+8. Go offline, make a check due and reopen: no error. **Check for Updates…**
+   reports the error. Online with the newest build: nothing appears by itself.
+9. On a Mac or user account that never ran Arkiv, with an older build: the Finder
+   Integration window appears alone; the update window follows after it closes.
+
+To try the window from build 39101 or older, which lack the defaults, quit Arkiv
+and first run `defaults write xyz.isharalakshan.arkiv SUEnableAutomaticChecks -bool true`.
+This saves an explicit choice, so remove it again with
+`defaults delete xyz.isharalakshan.arkiv SUEnableAutomaticChecks`. Those builds show
+Sparkle's window without Arkiv's deferral rules.
 
 Fresh installations still need the development Gatekeeper approval described in
 [release.md](release.md). Do not disable Gatekeeper. Existing Sparkle installations

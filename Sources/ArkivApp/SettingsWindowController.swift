@@ -402,7 +402,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate, NSTa
         automaticChecks.state = updates.automaticChecks == true ? .on : .off
         updateStatus.stringValue = updates.automaticChecks == nil
             ? "Updates are not configured in this build. Install a build containing Arkiv’s update public key."
-            : "Sparkle manages update checks and verifies signed updates. Automatic installation is not enabled by this setting."
+            : "When on, Arkiv checks at most once a day while it is open. Updates are verified, and never downloaded or installed without asking you."
         if window?.isVisible == true || paneViews[.general] != nil {
             let enabled = finderEnabled()
             finderStatus.stringValue = enabled ? "Enabled" : "Not enabled — approval is required in System Settings"

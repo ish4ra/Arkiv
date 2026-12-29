@@ -49,6 +49,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         finderServices.onIdle = { [weak self] in self?.scheduleBackgroundExit() }
         creation.onIdle = { [weak self] in self?.scheduleBackgroundExit() }
+        updates.deferral.isWorkInProgress = { [weak self] in self?.isWorkInProgress ?? false }
+        updates.deferral.isOnboardingVisible = { [weak self] in self?.finderSetup.window?.isVisible ?? false }
     }
     private let finderDeliveryDiagnostic = FinderDeliveryDiagnostic.fromArguments()
     private(set) lazy var settings = SettingsWindowController(preferences: preferences, recents: recents,
@@ -138,6 +140,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
     private var isBusy: Bool {
         finderServices.isBusy || creation.isBusy || creation.isPresentingSetup || windows.contains(where: \.isBusy)
+    }
+    /// Running archive work, or a question or result still waiting for an answer.
+    private var isWorkInProgress: Bool {
+        isBusy || NSApp.modalWindow != nil || windows.contains { $0.window?.attachedSheet != nil }
     }
     private var pendingBackgroundExit: DispatchWorkItem?
     /// Quits a Finder-only session shortly after its operation has fully ended,

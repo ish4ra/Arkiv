@@ -20,7 +20,10 @@ def configured(source, env):
     info['CFBundleVersion'] = version
     info.update(SUFeedURL=FEED, SUVerifyUpdateBeforeExtraction=True,
                 SURequireSignedFeed=True, SUSignedFeedFailureExpirationInterval=0,
-                SUAllowsAutomaticUpdates=False)
+                SUAllowsAutomaticUpdates=False,
+                # On by default, at most once every 24 hours, only in interactive
+                # sessions. A choice saved in Settings → Updates always wins.
+                SUEnableAutomaticChecks=True, SUScheduledCheckInterval=86400)
     key = env.get('SPARKLE_PUBLIC_ED_KEY', '').strip()
     if key:
         if len(base64.b64decode(key, validate=True)) != 32:

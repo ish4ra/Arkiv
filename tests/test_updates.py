@@ -23,6 +23,21 @@ class UpdateTests(unittest.TestCase):
         self.assertEqual(info['SUSignedFeedFailureExpirationInterval'], 0)
         self.assertFalse(info['SUAllowsAutomaticUpdates'])
 
+    def test_automatic_checks_are_daily_and_never_install_silently(self):
+        key = base64.b64encode(bytes(32)).decode()
+        for env in ({}, {'SPARKLE_PUBLIC_ED_KEY': key}):
+            # Source values cannot weaken the policy either.
+            info = metadata['configured']({'SUEnableAutomaticChecks': False, 'SUScheduledCheckInterval': 60,
+                                           'SUAllowsAutomaticUpdates': True, 'SURequireSignedFeed': False}, env)
+            self.assertIs(info['SUEnableAutomaticChecks'], True)
+            self.assertEqual(info['SUScheduledCheckInterval'], 86400)
+            self.assertIs(info['SUAllowsAutomaticUpdates'], False)
+            self.assertIs(info['SURequireSignedFeed'], True)
+            self.assertIs(info['SUVerifyUpdateBeforeExtraction'], True)
+            self.assertEqual(info['SUSignedFeedFailureExpirationInterval'], 0)
+            self.assertNotIn('SUAutomaticallyUpdate', info)
+            self.assertNotIn('SUEnableSystemProfiling', info)
+
     def test_rejects_invalid_public_keys_and_versions(self):
         for key in ['not base64', base64.b64encode(b'x' * 31).decode()]:
             with self.assertRaises(ValueError):
