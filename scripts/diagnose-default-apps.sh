@@ -5,7 +5,8 @@
 #   1. makes the built Arkiv.app the default for all 11 formats and reads every
 #      default back in a new process;
 #   2. installs a stub archiver that owns a different type for .rar, checks that
-#      Arkiv is no longer the default there, and makes it the default again.
+#      .rar then has that type and opens in the stub, and makes Arkiv the default
+#      again.
 # It proves which app opens each format. It cannot prove when Finder redraws icons.
 set -euo pipefail
 [[ "${GITHUB_ACTIONS:-}" == true ]] || { echo 'This changes default apps and runs only on a CI runner.'; exit 2; }
@@ -13,7 +14,9 @@ app=$(cd "$1" && pwd)
 root=$(cd "$(dirname "$0")/.." && pwd)
 work=$(mktemp -d)
 lsregister=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
-other="$work/Other Archiver.app"
+# Launch Services marks each type record as trusted or not, so the stub is signed
+# (ad hoc) and lives where apps live, not in a temporary folder.
+other="$HOME/Applications/Arkiv CI Other Archiver $$.app"
 rar_type=com.example.other-archiver.rar
 tool="$work/default-apps"
 
@@ -23,10 +26,32 @@ swiftc -swift-version 5 -o "$tool" "$root/Sources/ArkivApp/DefaultApps.swift" "$
 "$tool" save "$app" "$work/previous.json"
 cleanup() {
   "$lsregister" -u "$other" >/dev/null 2>&1 || true
+  rm -rf "$other"
   "$tool" restore "$app" "$work/previous.json" || true
   rm -rf "$work"
 }
 trap cleanup EXIT
+
+rar_records() {
+  echo '-- What Launch Services recorded for .rar'
+  "$lsregister" -dump Type | python3 -c '
+import re, sys
+for block in re.split(r"\n-{20,}", sys.stdin.read()):
+    lines = [line.strip() for line in block.splitlines()]
+    if any(line.startswith("tags:") and re.search(r"\.rar\b", line) for line in lines):
+        print("  " + " | ".join(re.sub(r"\s+", " ", line) for line in lines if line.startswith(("type id:", "bundle:", "flags:", "tags:"))))
+'
+}
+# A new process asks each time; registration can take a moment to show.
+stub_owns_rar() {
+  local attempt
+  for attempt in $(seq 1 30); do
+    if "$tool" owner "$app" "$rar_type" "$other" >"$work/owner"; then cat "$work/owner"; return 0; fi
+    sleep 1
+  done
+  cat "$work/owner"
+  return 1
+}
 
 echo '== All formats'
 "$tool" set "$app"
@@ -58,10 +83,21 @@ cat > "$other/Contents/Info.plist" <<PLIST
 </dict></plist>
 PLIST
 plutil -lint "$other/Contents/Info.plist"
+codesign --force --sign - "$other"
 "$lsregister" -f "$other"
-if "$tool" verify "$app" "$rar_type"; then
-  echo 'The stub archiver did not take .rar over, so this case was not exercised.'; exit 1
+if ! stub_owns_rar; then
+  rar_records
+  echo '-- Registering the stub first and Arkiv second, like a Mac that already had another archiver'
+  "$lsregister" -u "$app" || true
+  "$lsregister" -u "$other" || true
+  "$lsregister" -f "$other"
+  "$lsregister" -f "$app"
+  if ! stub_owns_rar; then
+    rar_records
+    echo 'The stub archiver did not take .rar over, so this case was not exercised.'; exit 1
+  fi
 fi
+rar_records
 "$tool" set "$app"
 "$tool" verify "$app" "$rar_type"
 echo 'Verified: Arkiv becomes and stays the default for all 11 formats, including a competing .rar type.'

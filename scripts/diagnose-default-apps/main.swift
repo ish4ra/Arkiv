@@ -38,8 +38,8 @@ case "save":
 case "restore":
     let saved = try JSONDecoder().decode([String: String].self, from: Data(contentsOf: URL(fileURLWithPath: CommandLine.arguments[3])))
     for (identifier, path) in saved {
-        guard let type = UTType(identifier) else { continue }
-        do { try await NSWorkspace.shared.setDefaultApplication(at: URL(fileURLWithPath: path), toOpen: type) }
+        guard let type = UTType(identifier), NSWorkspace.shared.urlForApplication(toOpen: type)?.path != path else { continue }
+        do { try await apps.workspace.setHandler(URL(fileURLWithPath: path), type) }
         catch { print("Could not restore \(identifier): \(error)") }
     }
 case "set":
@@ -51,12 +51,18 @@ case "set":
         failed = failed || outcome.problem != nil
     }
     exit(failed ? 1 : 0)
+case "owner":
+    // Does .rar have the other app's type, and does it open in that app?
+    let type = UTType(filenameExtension: "rar"), handler = type.flatMap { NSWorkspace.shared.urlForApplication(toOpen: $0) }
+    print(".rar \(type?.identifier ?? "no type") -> \(handler?.path ?? "no app")")
+    guard type?.identifier == CommandLine.arguments[3] else { exit(4) }
+    exit(handler?.resolvingSymlinksInPath().path == URL(fileURLWithPath: CommandLine.arguments[4]).resolvingSymlinksInPath().path ? 0 : 5)
 case "verify":
     // A new process, so nothing cached by the one that made the change can help.
     let statuses = printStatuses()
     if CommandLine.arguments.count > 3 {
         let rar = statuses.flatMap(\.handlers).first { $0.filenameExtension == "rar" }?.type?.identifier
-        guard rar == CommandLine.arguments[3] else { print("Expected .rar to be \(CommandLine.arguments[3])"); exit(1) }
+        guard rar == CommandLine.arguments[3] else { print("Expected .rar to be \(CommandLine.arguments[3])"); exit(4) }
     }
     exit(statuses.allSatisfy(\.isDefault) ? 0 : 1)
 default:
