@@ -130,7 +130,7 @@ context menu:
 
 | Selection | Actions |
 | --- | --- |
-| One ZIP, 7z or uncompressed TAR | Open in Arkiv · Extract Here · Extract to "Name/" · Extract To… · Test Archive |
+| One archive: ZIP, 7z, RAR, TAR, GZIP, BZIP2, XZ, Zstandard or a compressed TAR, including one volume of a `.7z.001` or `.part1.rar` set | Open in Arkiv · Extract Here · Extract to "Name/" · Extract To… · Test Archive |
 | Files and folders (up to 128, in the same folder) | Add to Archive… · Compress to "Name.zip" · Compress to "Name.7z" · Compress with Password… |
 
 **Enabling it:** macOS requires you to turn the extension on yourself. Arkiv
@@ -146,7 +146,7 @@ shows a setup window on first launch, also available from
 archives elsewhere, such as external drives, use the fallback **Services** menu:
 right-click → Services → *Open in Arkiv*, *Extract Here with Arkiv*,
 *Extract to Folder with Arkiv* or *Extract To… with Arkiv*. These Services cover
-one ZIP or uncompressed TAR at a time. Enable them under System Settings →
+one archive at a time, except split 7z volumes (`.7z.001`). Enable them under System Settings →
 Keyboard → Keyboard Shortcuts → Services if needed.
 
 Extract Here and Extract to Folder run immediately, play a short completion
@@ -156,7 +156,8 @@ and [Services](finder-integration.md), including real-Mac test steps.
 ## Settings
 
 **Arkiv → Settings…** (⌘,) has a sidebar with **General** (Finder
-Integration status and setup, clearing recent archives), **Appearance**
+Integration status and setup, clearing recent archives), **Default App** (which
+app opens each archive format, with buttons to choose Arkiv), **Appearance**
 (System/Light/Dark with Dark by default, accent colour, row density,
 alternating rows, toolbar customization, with a live preview), **Document
 Icons** (the theme gallery) and **Updates** (Sparkle). See

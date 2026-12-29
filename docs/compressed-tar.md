@@ -50,9 +50,8 @@ trailing bytes (including XZ stream padding), overly large XZ dictionaries and
 nonstandard TAR termination are conservatively rejected in this phase.
 
 Browse/search, full/selective extraction, internal-file Open/Quick Look, nested
-archives and drag-out reuse existing workflows. Finder context-action eligibility
-and document associations are unchanged; use File → Open Archive or Finder’s
-explicit Open With → Arkiv. No new icons are introduced.
+archives and drag-out reuse existing workflows. Finder's Arkiv menu and Services
+extract compressed TARs too, under both long and short suffixes.
 
 ## Integrity and metadata
 

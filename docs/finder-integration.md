@@ -43,15 +43,16 @@ The first implementation passed source/plist checks but failed discovery on a re
 M1 Mac: no Arkiv entries appeared in Services settings or Finder. That was a
 registration defect, not a user configuration problem. Its validator incorrectly
 required pasteboard `NSSendTypes`, a file-type context filter, and legacy slash
-submenu titles. The corrected declarations use **`NSSendFileTypes`** with
-`public.zip-archive` and `public.tar-archive`, an empty `NSRequiredContext`, direct
+submenu titles. The corrected declarations use **`NSSendFileTypes`** (then
+`public.zip-archive` and `public.tar-archive`; now every declared type), an empty `NSRequiredContext`, direct
 service titles, and no `NSSendTypes` or unused `NSReturnTypes`. The existing
 selector, port, action data, and provider-side validation are preserved. Bundle
 build version is incremented to 2 so the corrected app is identified as an update.
 
 ## Actions and scope
 
-Right-click one `.zip` or **uncompressed** `.tar` file in Finder, then use
+Right-click one archive in Finder (ZIP, 7z, RAR, TAR, GZIP, BZIP2, XZ, Zstandard or
+a compressed TAR), then use
 **Services** and choose a direct action:
 
 - **Open in Arkiv**: existing browser/window-reuse workflow; no extraction.
@@ -66,12 +67,18 @@ macOS Services. macOS controls Finder placement and eligibility. Titles are stat
 the menu cannot display the selected archive's actual name. The destination folder
 still uses that name, sanitized and bounded in UTF-8 length.
 
-Only ZIP and uncompressed TAR types are advertised via `NSSendFileTypes`.
+All four Services list every content type Arkiv declares in `CFBundleDocumentTypes`
+via `NSSendFileTypes`. `scripts/verify-finder-services.py` fails the build if the two
+differ. macOS matches a file by its content type, so Services cannot be offered for:
+
+- **split 7z volumes** (`.7z.001`), which have no type of their own. Arkiv does not
+  claim the generic `.001` suffix; use the direct **Arkiv** menu instead;
+- a file whose type comes from **another app's** declaration that Arkiv does not list.
+
 The provider revalidates one local regular file and its suffix; it rejects links,
 directories, remote URLs, unknown actions, and multiple selections before any
 extraction. Corrupt/encrypted/unsupported contents still fail engine validation.
-Other browser formats and compressed TAR wrappers are not advertised by these
-Finder actions. No multi-archive, Extract Each, Compress, or Create action is
+No multi-archive, Extract Each, Compress, or Create action is
 implemented. If Finder offers the service for multiple matching files, invoking
 it reports the one-archive limit and performs no work.
 
@@ -115,7 +122,7 @@ finishes. Regular browser operations remain unchanged.
    **Extract Here with Arkiv**, **Extract to Folder with Arkiv**, and
    **Extract To… with Arkiv**. Enable them if unchecked. There is no Finder
    extension checkbox or expected Arkiv submenu.
-3. Select one ZIP or uncompressed TAR in Finder. Right-click → **Services** and
+3. Select one archive in Finder, for example a `.rar` and then a `.tar.gz`. Right-click → **Services** and
    confirm the actions are available according to macOS Services policy. Test
    each action as listed below, including launching Arkiv while it is quit.
 4. If the corrected build is still absent from Services settings, report that as
@@ -165,7 +172,8 @@ establish actual Finder menu visibility, which still requires the real-Mac retes
   confirm only the chosen destination receives a new archive-named folder.
 - Test a permission-denied destination, corrupt ZIP, hostile traversal/link archive,
   and cancelling a large archive. Confirm errors/cleanup and that quitting waits.
-- Select a text file, folder, compressed TAR, remote URL, or two archives. Confirm
+- Repeat Extract Here and Extract to Folder with a `.rar` and a `.tar.gz`.
+- Select a text file, folder, remote URL, or two archives. Confirm
   unsupported file types have no extraction service; multi-selection, if offered,
   must be rejected with no output. Do not count a visible menu alone as success.
 - Check the progress window in light/dark mode, keyboard Cancel, and VoiceOver.

@@ -57,6 +57,9 @@ Everything stays in `~/ArkivBeta`; delete that folder when you are done.
 - [ ] Right-click `sample.zip` in Finder: the Arkiv actions (or
       **Services**) can extract it. Setup, if needed:
       [Finder integration](finder-sync.md).
+- [ ] Do the same with a `.rar` and a `.tar.gz`.
+- [ ] **Settings → Default App**: set Arkiv for one format. A file of that format
+      now opens in Arkiv, and its Finder icon changes (this can take a while).
 
 ## 6. Look and feel
 

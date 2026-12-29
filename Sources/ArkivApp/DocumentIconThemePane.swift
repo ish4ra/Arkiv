@@ -242,7 +242,7 @@ final class DocumentIconThemePane: NSView, NSTableViewDataSource, NSTableViewDel
         let footer = NSStackView(views: [refreshButton, catalogLabel])
         footer.orientation = .horizontal; footer.spacing = 10; footer.alignment = .centerY
 
-        let finder = NSTextField(wrappingLabelWithString: "Downloaded themes apply inside Arkiv. Finder keeps Arkiv’s bundled Seal Dark document icons, and only when Arkiv is the default app for a file type; an optional Quick Look thumbnail setting is planned and being evaluated. Arkiv never modifies its app bundle, your archives or your default apps.")
+        let finder = NSTextField(wrappingLabelWithString: "Downloaded themes apply inside Arkiv. Finder keeps Arkiv’s bundled Seal Dark document icons, and only when Arkiv is the default app for a file type (see Default App); an optional Quick Look thumbnail setting is planned and being evaluated. Arkiv never modifies its app bundle or your archives.")
         finder.font = .systemFont(ofSize: NSFont.smallSystemFontSize - 1)
         finder.textColor = .tertiaryLabelColor
         finder.preferredMaxLayoutWidth = 614

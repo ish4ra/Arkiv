@@ -57,7 +57,7 @@ regular file**, and choose GZIP/BZIP2/XZ. The default name retains the full sour
 basename/extension (`server.log` → `server.log.bz2`). Folders and multiple files
 cannot use these formats; the sheet disables Create and directs the user to TAR.
 Core independently enforces the same restriction. ZIP/7z/TAR choices and direct
-Finder ZIP/7z commands remain unchanged. No extra Finder context actions are added.
+Finder ZIP/7z commands remain unchanged. No extra Finder compression actions are added.
 
 Settings are fixed: gzip level 6, bzip2 level 9, XZ preset 6 (LZMA2/8 MiB dictionary,
 CRC64). XZ creation admits at most 128 MiB encoder and 64 MiB decoder memory.
@@ -71,9 +71,9 @@ bounded by 1% + 1 MiB above that limit. No CLI, Homebrew or external tools are u
 
 File → Open Archive, Extract Selected/All, default-app Open, Space Quick Look,
 drag-out, Test Archive and Archive Info reuse existing workflows. The app registers
-GZIP/BZIP2/XZ as Viewer/Alternate for Finder Open With; it does not change chosen
-default handlers. Additional document artwork is deferred; existing icons are
-unchanged. Finder Sync and Services extraction eligibility is unchanged.
+GZIP/BZIP2/XZ as Viewer/Alternate for Finder Open With; it changes the default app
+only from Settings → Default App. Finder Sync and Services offer their extraction
+actions for `.gz`, `.bz2` and `.xz` files.
 
 ## Evidence and real-Mac checks
 

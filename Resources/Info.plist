@@ -23,7 +23,7 @@
 <dict><key>CFBundleTypeName</key><string>GZIP Compressed File</string><key>CFBundleTypeIconFile</key><string>Arkiv-GZIP.icns</string><key>CFBundleTypeRole</key><string>Viewer</string><key>LSHandlerRank</key><string>Alternate</string><key>LSItemContentTypes</key><array><string>org.gnu.gnu-zip-archive</string></array></dict>
 <dict><key>CFBundleTypeName</key><string>BZIP2 Compressed File</string><key>CFBundleTypeIconFile</key><string>Arkiv-BZIP2.icns</string><key>CFBundleTypeRole</key><string>Viewer</string><key>LSHandlerRank</key><string>Alternate</string><key>LSItemContentTypes</key><array><string>public.bzip2-archive</string></array></dict>
 <dict><key>CFBundleTypeName</key><string>XZ Compressed File</string><key>CFBundleTypeIconFile</key><string>Arkiv-XZ.icns</string><key>CFBundleTypeRole</key><string>Viewer</string><key>LSHandlerRank</key><string>Alternate</string><key>LSItemContentTypes</key><array><string>org.tukaani.xz-archive</string></array></dict>
-<dict><key>CFBundleTypeName</key><string>Zstandard Compressed File</string><key>CFBundleTypeIconFile</key><string>Arkiv-ZSTD.icns</string><key>CFBundleTypeRole</key><string>Viewer</string><key>LSHandlerRank</key><string>Alternate</string><key>LSItemContentTypes</key><array><string>org.zstandard.zstd</string></array></dict>
+<dict><key>CFBundleTypeName</key><string>Zstandard Compressed File</string><key>CFBundleTypeIconFile</key><string>Arkiv-ZSTD.icns</string><key>CFBundleTypeRole</key><string>Viewer</string><key>LSHandlerRank</key><string>Alternate</string><key>LSItemContentTypes</key><array><string>org.zstandard.zstd</string><string>com.facebook.zstandard-archive</string><string>com.facebook.zstandard-tar-archive</string></array></dict>
 <dict><key>CFBundleTypeName</key><string>TGZ Archive</string><key>CFBundleTypeIconFile</key><string>Arkiv-TGZ.icns</string><key>CFBundleTypeRole</key><string>Viewer</string><key>LSHandlerRank</key><string>Alternate</string><key>LSItemContentTypes</key><array><string>org.gnu.gnu-zip-tar-archive</string></array></dict>
 <dict><key>CFBundleTypeName</key><string>TBZ2 Archive</string><key>CFBundleTypeIconFile</key><string>Arkiv-TBZ2.icns</string><key>CFBundleTypeRole</key><string>Viewer</string><key>LSHandlerRank</key><string>Alternate</string><key>LSItemContentTypes</key><array><string>public.tar-bzip2-archive</string></array></dict>
 <dict><key>CFBundleTypeName</key><string>TXZ Archive</string><key>CFBundleTypeIconFile</key><string>Arkiv-TXZ.icns</string><key>CFBundleTypeRole</key><string>Viewer</string><key>LSHandlerRank</key><string>Alternate</string><key>LSItemContentTypes</key><array><string>org.tukaani.tar-xz-archive</string></array></dict>
@@ -83,13 +83,14 @@
 <key>CFBundleTypeRole</key><string>Viewer</string>
 <key>CFBundleURLSchemes</key><array><string>arkiv-finder</string></array>
 </dict></array>
+<!-- Every Service accepts exactly the types in CFBundleDocumentTypes; verify-finder-services.py enforces it. -->
 <key>NSServices</key><array>
 <dict>
 <key>NSMenuItem</key><dict><key>default</key><string>Open in Arkiv</string></dict>
 <key>NSMessage</key><string>performFinderAction</string>
 <key>NSPortName</key><string>Arkiv</string>
 <key>NSUserData</key><string>open</string>
-<key>NSSendFileTypes</key><array><string>public.zip-archive</string><string>public.tar-archive</string></array>
+<key>NSSendFileTypes</key><array><string>public.zip-archive</string><string>public.tar-archive</string><string>org.7-zip.7-zip-archive</string><string>com.rarlab.rar-archive</string><string>org.gnu.gnu-zip-archive</string><string>public.bzip2-archive</string><string>org.tukaani.xz-archive</string><string>org.zstandard.zstd</string><string>com.facebook.zstandard-archive</string><string>com.facebook.zstandard-tar-archive</string><string>org.gnu.gnu-zip-tar-archive</string><string>public.tar-bzip2-archive</string><string>org.tukaani.tar-xz-archive</string></array>
 <key>NSRequiredContext</key><dict/>
 </dict>
 <dict>
@@ -97,7 +98,7 @@
 <key>NSMessage</key><string>performFinderAction</string>
 <key>NSPortName</key><string>Arkiv</string>
 <key>NSUserData</key><string>extractHere</string>
-<key>NSSendFileTypes</key><array><string>public.zip-archive</string><string>public.tar-archive</string></array>
+<key>NSSendFileTypes</key><array><string>public.zip-archive</string><string>public.tar-archive</string><string>org.7-zip.7-zip-archive</string><string>com.rarlab.rar-archive</string><string>org.gnu.gnu-zip-archive</string><string>public.bzip2-archive</string><string>org.tukaani.xz-archive</string><string>org.zstandard.zstd</string><string>com.facebook.zstandard-archive</string><string>com.facebook.zstandard-tar-archive</string><string>org.gnu.gnu-zip-tar-archive</string><string>public.tar-bzip2-archive</string><string>org.tukaani.tar-xz-archive</string></array>
 <key>NSRequiredContext</key><dict/>
 </dict>
 <dict>
@@ -105,7 +106,7 @@
 <key>NSMessage</key><string>performFinderAction</string>
 <key>NSPortName</key><string>Arkiv</string>
 <key>NSUserData</key><string>extractFolder</string>
-<key>NSSendFileTypes</key><array><string>public.zip-archive</string><string>public.tar-archive</string></array>
+<key>NSSendFileTypes</key><array><string>public.zip-archive</string><string>public.tar-archive</string><string>org.7-zip.7-zip-archive</string><string>com.rarlab.rar-archive</string><string>org.gnu.gnu-zip-archive</string><string>public.bzip2-archive</string><string>org.tukaani.xz-archive</string><string>org.zstandard.zstd</string><string>com.facebook.zstandard-archive</string><string>com.facebook.zstandard-tar-archive</string><string>org.gnu.gnu-zip-tar-archive</string><string>public.tar-bzip2-archive</string><string>org.tukaani.tar-xz-archive</string></array>
 <key>NSRequiredContext</key><dict/>
 </dict>
 <dict>
@@ -113,7 +114,7 @@
 <key>NSMessage</key><string>performFinderAction</string>
 <key>NSPortName</key><string>Arkiv</string>
 <key>NSUserData</key><string>extractTo</string>
-<key>NSSendFileTypes</key><array><string>public.zip-archive</string><string>public.tar-archive</string></array>
+<key>NSSendFileTypes</key><array><string>public.zip-archive</string><string>public.tar-archive</string><string>org.7-zip.7-zip-archive</string><string>com.rarlab.rar-archive</string><string>org.gnu.gnu-zip-archive</string><string>public.bzip2-archive</string><string>org.tukaani.xz-archive</string><string>org.zstandard.zstd</string><string>com.facebook.zstandard-archive</string><string>com.facebook.zstandard-tar-archive</string><string>org.gnu.gnu-zip-tar-archive</string><string>public.tar-bzip2-archive</string><string>org.tukaani.tar-xz-archive</string></array>
 <key>NSRequiredContext</key><dict/>
 </dict>
 </array>

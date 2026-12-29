@@ -2,14 +2,20 @@
 // Arkiv executable, then await AppKit receiver acknowledgements. No extraction.
 import AppKit
 
-func runProbe(firstCommand: String) throws -> Int32 {
+let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("tests/fixtures")
+
+/// `suffix` names the selected file; `sources` are real fixtures by suffix, or none for an empty ZIP.
+func runProbe(firstCommand: String, suffix: String, sources: [String: String]) throws -> Int32 {
 let app = URL(fileURLWithPath: CommandLine.arguments[1]).standardizedFileURL
 let nonce = UUID().uuidString
 let root = FileManager.default.temporaryDirectory.appendingPathComponent("Arkiv-handoff-" + nonce)
 try FileManager.default.createDirectory(at: root, withIntermediateDirectories: false)
 defer { try? FileManager.default.removeItem(at: root) }
-let archive = root.appendingPathComponent("日本語 & # percent%.zip")
-try Data([0x50, 0x4b, 0x05, 0x06] + Array(repeating: UInt8(0), count: 18)).write(to: archive)
+let archive = root.appendingPathComponent("日本語 & # percent%." + suffix)
+for (suffix, fixture) in sources {
+    try FileManager.default.copyItem(at: fixtures.appendingPathComponent(fixture), to: root.appendingPathComponent("日本語 & # percent%." + suffix))
+}
+if sources.isEmpty { try Data([0x50, 0x4b, 0x05, 0x06] + Array(repeating: UInt8(0), count: 18)).write(to: archive) }
 let expected: Set<String> = ["zip", "sevenZip", "password", "addArchive", "open", "extractHere", "extractFolder", "extractTo", "test"]
 var received: Set<String> = []
 var failure = false
@@ -71,15 +77,23 @@ while !failure && (!launched || !warmCompleted || received != expected) && Date(
     RunLoop.main.run(until: Date().addingTimeInterval(0.05))
 }
 guard launched, warmCompleted, !failure, received == expected else {
-    fputs("Packaged Finder URL delivery failed or did not reach all nine app routing callbacks\n", stderr)
+    fputs("Packaged Finder URL delivery failed or did not reach all nine app routing callbacks for .\(suffix)\n", stderr)
     return 1
 }
-print("Verified real NSWorkspace → packaged AppKit URL receipt → all nine Finder action callbacks (read-only extraction dispatch intercepted)")
+print(".\(suffix): verified real NSWorkspace → packaged AppKit URL receipt → all nine Finder action callbacks (read-only extraction dispatch intercepted)")
 
 return 0
 }
-for command in ["zip", "sevenZip", "extractHere", "extractFolder", "test"] {
-    let result = try runProbe(firstCommand: command)
+let probes: [(command: String, suffix: String, sources: [String: String])] = [
+    ("zip", "zip", [:]),
+    ("sevenZip", "7z", ["7z": "basic.7z"]),
+    ("extractHere", "rar", ["rar": "rar/rar4-stored.rar"]),
+    ("extractFolder", "tar.gz", ["tar.gz": "compressed.tar.gz"]),
+    ("test", "7z.001", ["7z.001": "split-sevenzip/lzma2.7z.001", "7z.002": "split-sevenzip/lzma2.7z.002",
+                         "7z.003": "split-sevenzip/lzma2.7z.003", "7z.004": "split-sevenzip/lzma2.7z.004"]),
+]
+for probe in probes {
+    let result = try runProbe(firstCommand: probe.command, suffix: probe.suffix, sources: probe.sources)
     if result != 0 { exit(result) }
 }
 exit(0)

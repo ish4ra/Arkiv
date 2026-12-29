@@ -5,7 +5,8 @@ using the bundled official 7-Zip 26.04 handler after private reconstruction.
 Open the first or any existing later part with File → Open Archive, Open Recent,
 or Finder → Open With → Arkiv. All parts must be in the same accessible directory.
 The generic `.001` extension is deliberately not registered as exclusively an
-archive type. Existing direct Finder extraction menus are unchanged.
+archive type, so Services cannot offer it. The direct Finder menu does offer its
+extraction actions on any `.7z.NNN` volume in your home folder ([names](finder-sync.md#supported-names)).
 
 ## Discovery and safety
 

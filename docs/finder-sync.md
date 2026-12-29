@@ -7,7 +7,8 @@ UI is redesigned. ZIP/7z creation and password setup are described in [creation.
 
 ## Menu and scope
 
-Right-click **one regular ZIP, uncompressed TAR or 7z archive** inside your home folder:
+Right-click **one regular archive file** of any format Arkiv reads, inside your
+home folder (see [supported names](#supported-names)):
 
 ```
 Arkiv >
@@ -45,6 +46,34 @@ are not automatically added. iCloud/File Provider locations and Finder's virtual
 views may have host-specific visibility; test the real containing directory.
 User-selected extra directory scopes are follow-up work, not an implicit
 whole-filesystem monitor.
+
+## Supported names
+
+One list, `FinderArchiveName` in `ArkivFinderIntegration`, decides which files get
+the archive actions and what “Extract to …” is called. The menu, the URL handoff,
+Services, `FinderRequest` and **File → Test Archive File…** all use it.
+
+| Names (any letter case) | “Extract to …” folder for `Name` |
+| --- | --- |
+| `.zip` `.7z` `.rar` `.tar` `.gz` `.bz2` `.xz` `.zst` | `Name` (`photo.jpg.gz` → `photo.jpg`) |
+| `.tgz` `.tbz2` `.tbz` `.txz` `.tzst` | `Name` |
+| `.tar.gz` `.tar.bz2` `.tar.xz` `.tar.zst` | `Name` |
+| `.partN.rar`, one to four digits, any volume | `Name` |
+| `.7z.NNN`, any volume | `Name` |
+
+`.r00`, `.z01`, `.zip.001` and other numeric suffixes never get archive actions,
+and Arkiv registers no numeric suffix with macOS. A split 7z volume still gets the
+menu because Finder Sync sees its whole name. Names only decide the menu: the
+engine identifies the real format from the content, and a volume set must be
+complete in one folder.
+
+Before this change the menu, the handoff, `FinderRequest` and Services each had
+their own list of ZIP, TAR and 7z only. Every other format got the Compress menu
+instead, and Test Archive File… refused it.
+
+For a single compressed file such as `photo.jpg.gz`, Extract Here writes
+`photo.jpg` beside it. If that name exists, nothing is replaced: the result stays in
+an `Arkiv Extracted …` folder and Arkiv says where.
 
 ## Safe handoff and extraction
 
@@ -211,9 +240,10 @@ On your M1 Mac:
 5. Choose Extract to “Example/” twice; verify separate `Example` and `Example (2)`
    folders. Repeat with a Unicode filename. Test Extract To, cancel its chooser,
    then choose a different destination and verify output there only.
-6. Repeat with uncompressed TAR on Desktop, in Documents, and in a nested home
-   folder. Text files, `.tar.gz`, links, folders and multiple archives should not
-   receive the direct menu. On removable media use the Services fallback.
+6. Repeat with `.rar`, `.part1.rar`, `.tar.gz`, `.tgz`, `.zst` and `.7z.001` files on
+   Desktop, in Documents, and in a nested home folder. Text files, links, folders
+   and multiple archives should get no extraction actions. On removable media use
+   the Services fallback.
 7. Disable the extension: direct actions disappear, Services still work, and
    Finder Integration reports disabled. Re-enable it. Run another Sparkle update
    and confirm the updater, extension and Services still function together.

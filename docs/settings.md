@@ -3,8 +3,8 @@
 Open **Arkiv → Settings…** (Command-comma), **View → Appearance Settings…**,
 the gear button in the top-right corner of the welcome window, or
 **Appearance…** at the bottom of the welcome window. Settings is one
-reusable native window with a sidebar: **General**, **Appearance**,
-**Document Icons** and **Updates**. The window has a fixed size, so switching
+reusable native window with a sidebar: **General**, **Default App**,
+**Appearance**, **Document Icons** and **Updates**. The window has a fixed size, so switching
 sections never resizes or animates it. Closing it does not quit Arkiv;
 reopening focuses the same window.
 
@@ -21,7 +21,8 @@ from General to Appearance. Stored values are unchanged (see
   instructions. Enabling Arkiv Finder requires user action in macOS Settings.
   Direct contextual actions cover the home folder; Services remain the
   fallback for other locations. Settings never enables extensions or widens
-  their scope.
+  their scope. A second row says for how many formats Arkiv is the default app;
+  **Manage…** opens [Default App](#default-app).
 * **Recent Archives** — how many archives File → Open Recent lists, and
   **Clear Recent Archives**. This uses the existing NSDocumentController
   history (also shown in the welcome window). It never deletes archives and no
@@ -35,6 +36,46 @@ from General to Appearance. Stored values are unchanged (see
   itself sends no request and donations unlock nothing. The same platforms
   appear in the repository's **Sponsor** button (`.github/FUNDING.yml`); links
   live in `SupportLinks.swift`.
+
+## Default App
+
+Which app opens each archive format when you double-click it. Finder also draws a
+file with its default app's icon, so Arkiv's [document icons](document-icons.md)
+appear only for formats that open in Arkiv.
+
+* **Set Arkiv as Default for All Formats** changes every format not already set.
+* **Set as Default** on a row changes one format.
+
+| Row | File name endings |
+| --- | --- |
+| ZIP, 7z, RAR, TAR | `.zip`, `.7z`, `.rar`, `.tar` |
+| GZIP, BZIP2, XZ | `.gz` and `.tar.gz`, `.bz2` and `.tar.bz2`, `.xz` and `.tar.xz` |
+| Zstandard | `.zst`, `.tzst`, `.tar.zst` |
+| TGZ, TBZ2, TXZ | `.tgz`, `.tbz2` and `.tbz`, `.txz` |
+
+**When it changes something.** Only when you click one of these buttons. Launching,
+updating or opening Settings only reads the current defaults. macOS may ask you to
+confirm a change; if you decline, the row stays as it was and Arkiv says so.
+
+**What a change covers.** macOS stores defaults by content type, and another app can
+own the type your Mac uses for an extension. Arkiv therefore changes the type your
+Mac gives each extension now and Arkiv's own declared types, then asks macOS
+again which app opens the format. It reports success only if the answer is Arkiv.
+Otherwise it names the format, the app still in place and macOS's reason.
+
+**What it cannot promise.**
+
+* **When icons change.** Finder can take a while to redraw them. Arkiv never restarts
+  Finder and never clears its caches.
+* **Another app's type.** If your Mac uses a type Arkiv does not declare, the file
+  opens in Arkiv but may keep another icon. The row says so.
+* **`.tar.gz` artwork.** Finder reads only the last extension, so `.tar.gz` shows the
+  GZIP icon in Finder and the TAR.GZ icon inside Arkiv.
+* **Disk images.** Move Arkiv to Applications first; it will not register a copy that
+  disappears when the disk image is ejected.
+
+**Going back.** Select a file in Finder, choose File → Get Info, pick the app under
+**Open with** and click **Change All**. The pane updates when you return to it.
 
 ## Appearance
 
@@ -119,10 +160,16 @@ UserDefaults suites).
 5. Updates: check version/build, toggle automatic checks and confirm the app
    menu checkbox agrees; Check for Updates uses the usual Sparkle dialog.
 6. Document Icons: see [document icon themes](document-icon-themes.md#remaining-real-mac-acceptance).
-7. VoiceOver: sidebar sections, accent swatches (radio buttons with colour
+7. Default App: with another archiver as the default for RAR, click its **Set as
+   Default**. Confirm any macOS prompt, that a `.rar` then opens in Arkiv, and note
+   how long Finder takes to show the new icon. Decline a prompt once and confirm
+   the pane reports it.
+8. VoiceOver: sidebar sections, accent swatches (radio buttons with colour
    names), density control and preview are announced.
 
-Automated tests (`SettingsTests`, `RedesignTests`, `DocumentIconThemeSettingsTests`)
-use isolated UserDefaults suites and inject recent-history storage, an
-updater driver and the Finder boundary; they never clear real history,
-contact the update server or enable Finder.
+Automated tests (`SettingsTests`, `RedesignTests`, `DefaultAppsTests`,
+`DocumentIconThemeSettingsTests`) use isolated UserDefaults suites and inject recent-history storage, an
+updater driver, Launch Services and the Finder boundary; they never clear real
+history, contact the update server, enable Finder or change a default app. A
+separate CI-only check, `scripts/diagnose-default-apps.sh`, runs the same code
+against real Launch Services on a throwaway runner.

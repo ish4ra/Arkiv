@@ -10,12 +10,11 @@ public struct FinderRequest: Sendable {
     public let action: FinderAction
     public let archive: URL
     public init(action: FinderAction, urls: [URL]) throws {
-        guard urls.count == 1 else { throw ArchiveFailure.message("Select exactly one ZIP, 7z, or TAR archive for Arkiv's Finder actions.") }
+        guard urls.count == 1 else { throw ArchiveFailure.message("Select exactly one archive for Arkiv's Finder actions.") }
         let url = urls[0]
-        guard url.isFileURL, url.host == nil || url.host == "" || url.host == "localhost",
-              url.query == nil, url.fragment == nil,
-              ["zip", "7z", "tar"].contains(url.lastPathComponent.split(separator: ".").last?.lowercased() ?? "") else {
-            throw ArchiveFailure.message("Finder actions support local ZIP, 7z, and uncompressed TAR files only.")
+        // The same rule as the Finder menu and URL handoff; no second format list here.
+        guard FinderHandoff.isArchiveURL(url) else {
+            throw ArchiveFailure.message("Finder actions support local archives: ZIP, 7z, RAR, TAR, GZIP, BZIP2, XZ and Zstandard, including compressed TAR, split 7z and multipart RAR volumes.")
         }
         let attributes = try FileManager.default.attributesOfItem(atPath: url.path)
         guard attributes[.type] as? FileAttributeType == .typeRegular else {
@@ -54,7 +53,7 @@ public struct FinderExtractor {
             guard let destination, destination.isFileURL else { throw ArchiveFailure.message("Choose a destination folder.") }
             parent = destination
         } else { parent = request.parent }
-        let snapshot = try engine.inspect(request.archive, cancellation: cancellation, password: password)
+        let snapshot = try engine.inspect(request.archive, cancellation: cancellation, password: password, progress: progress)
         let report = try engine.extractReporting(snapshot, ids: nil, into: parent, cancellation: cancellation, progress: progress)
         let staging = report.url
         for attempt in 1...1000 {
