@@ -286,7 +286,7 @@ final class UpdateControllerTests: XCTestCase {
     }
 
     @MainActor
-    func testAppReportsOnboardingAndSheetsWhileManualChecksStillWork() async throws {
+    func testAppReportsOnboardingAndSheetsWhileManualChecksStillWork() throws {
         _ = NSApplication.shared
         let oldMenu = NSApp.mainMenu, oldWindowsMenu = NSApp.windowsMenu
         let before = Set(NSApp.windows.map(ObjectIdentifier.init))
