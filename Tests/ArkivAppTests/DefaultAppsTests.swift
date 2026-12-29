@@ -2,6 +2,7 @@ import AppKit
 import UniformTypeIdentifiers
 import XCTest
 import ArkivFinderIntegration
+import ArkivPresentation
 @testable import ArkivApp
 
 /// The types a Mac with only Arkiv installed gives each extension.
