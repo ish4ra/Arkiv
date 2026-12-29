@@ -243,7 +243,7 @@ On your M1 Mac:
 6. Repeat with `.rar`, `.part1.rar`, `.tar.gz`, `.tgz`, `.zst` and `.7z.001` files on
    Desktop, in Documents, and in a nested home folder. Text files, links, folders
    and multiple archives should get no extraction actions. On removable media use
-   the Services fallback.
+   the Services fallback, or File → Open Archive for split 7z volumes.
 7. Disable the extension: direct actions disappear, Services still work, and
    Finder Integration reports disabled. Re-enable it. Run another Sparkle update
    and confirm the updater, extension and Services still function together.

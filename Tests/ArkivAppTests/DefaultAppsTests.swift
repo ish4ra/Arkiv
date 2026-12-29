@@ -158,6 +158,25 @@ final class DefaultAppsTests: XCTestCase {
         XCTAssertNil(rar.problem)
     }
 
+    func testDecliningStopsAskingAndPartialChangesAreSaid() async throws {
+        let cancelled = NSError(domain: NSCocoaErrorDomain, code: NSUserCancelledError)
+        let fake = everythingOpensInOther()
+        fake.types["rar"] = "com.example.other.rar"
+        fake.errors["com.example.other.rar"] = cancelled
+        let rar = await DefaultApps(application: arkiv, workspace: fake.workspace()).makeDefault(try format("RAR"))
+        XCTAssertEqual(fake.calls, ["com.example.other.rar"], "One refusal answers for the whole format")
+        XCTAssertEqual(rar.problem, "You kept the current app.")
+        XCTAssertTrue(DefaultAppsPane.message([rar]).text.hasPrefix("RAR was not changed."))
+
+        let split = everythingOpensInOther()
+        split.types["tzst"] = "com.facebook.zstandard-tar-archive"
+        split.handlers["com.facebook.zstandard-tar-archive"] = other
+        split.errors["com.facebook.zstandard-tar-archive"] = cancelled
+        let zstd = await DefaultApps(application: arkiv, workspace: split.workspace()).makeDefault(try format("Zstandard"))
+        XCTAssertEqual(DefaultAppsPane.message([zstd]).text.components(separatedBy: "\n")[0],
+                       "Zstandard was only partly changed. Opens in Arkiv (.zst), Other Archiver (.tzst). You kept the current app.")
+    }
+
     func testDiskImageAndTranslocatedCopiesAreRefused() async throws {
         let fake = everythingOpensInOther()
         for (path, readOnly, refused) in [("/private/var/folders/x/AppTranslocation/ABC/d/Arkiv.app", false, true), ("/Volumes/Arkiv/Arkiv.app", true, true),

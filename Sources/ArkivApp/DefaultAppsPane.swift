@@ -116,7 +116,9 @@ final class DefaultAppsPane: NSView {
         if !done.isEmpty { lines.append("Arkiv now opens \(ListFormatter.localizedString(byJoining: done)).") }
         if !failures.isEmpty {
             for outcome in failures {
-                lines.append("\(outcome.status.format.name) was not changed. \(outcome.status.summary). \(outcome.problem ?? String())")
+                // `.zst` can have changed while `.tzst` did not.
+                let extent = outcome.status.handlers.contains(where: \.isArkiv) ? "only partly changed" : "not changed"
+                lines.append("\(outcome.status.format.name) was \(extent). \(outcome.status.summary). \(outcome.problem ?? String())")
             }
             lines.append("You can also use Get Info in Finder, as described below.")
         }

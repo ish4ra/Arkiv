@@ -55,7 +55,9 @@ appear only for formats that open in Arkiv.
 
 **When it changes something.** Only when you click one of these buttons. Launching,
 updating or opening Settings only reads the current defaults. macOS may ask you to
-confirm a change; if you decline, the row stays as it was and Arkiv says so.
+confirm a change. If you decline, Arkiv stops asking for that format and says so.
+Changes you already accepted stay, so `.zst` and `.tzst` can end up with different
+apps; the row then names both.
 
 **What a change covers.** macOS stores defaults by content type, and another app can
 own the type your Mac uses for an extension. Arkiv therefore changes the type your

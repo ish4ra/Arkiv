@@ -156,6 +156,9 @@ struct DefaultApps {
                 // Launch Services can take a moment to report a change it accepted.
                 for _ in 0..<10 where !isArkiv(workspace.handler(type)) { await workspace.pause() }
             } catch {
+                // Declining once is an answer for the whole format: do not ask again
+                // about its other types. Changes already accepted stay in place.
+                if Self.isCancellation(error) { failure = error; break }
                 // A type no extension uses here cannot stop these files opening in Arkiv.
                 if live.contains(type) { failure = failure ?? error }
             }
@@ -175,13 +178,18 @@ struct DefaultApps {
         return name.lowercased().hasSuffix(".app") ? String(name.dropLast(4)) : name
     }
 
-    static func reason(_ error: Error) -> String {
+    static func isCancellation(_ error: Error) -> Bool {
         var next: NSError? = error as NSError
         while let current = next {
             if (current.domain == NSCocoaErrorDomain && current.code == NSUserCancelledError)
-                || (current.domain == NSOSStatusErrorDomain && current.code == -128) { return "You kept the current app." }
+                || (current.domain == NSOSStatusErrorDomain && current.code == -128) { return true }
             next = current.userInfo[NSUnderlyingErrorKey] as? NSError
         }
+        return false
+    }
+
+    static func reason(_ error: Error) -> String {
+        if isCancellation(error) { return "You kept the current app." }
         let code = error as NSError
         return "macOS refused the change: \(code.localizedDescription) (\(code.domain) \(code.code))"
     }
